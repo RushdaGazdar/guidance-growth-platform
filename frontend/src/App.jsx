@@ -1114,7 +1114,7 @@ function BusinessInteractiveToolCard({ tool, onGenerate, sending, onSwitchBack }
 
   /* Live Break-Even Calculations */
   const cPrice = Number(costPrice) || 0;
-const sPrice = Number(sellingPrice) || 0;
+  const sPrice = Number(sellingPrice) || 0;
   const fCosts = Number(fixedCosts) || 0;
   const profitPerUnit = sPrice - cPrice;
   const profitMarginPct = sPrice > 0 ? ((profitPerUnit / sPrice) * 100).toFixed(1) : "0.0";
@@ -1635,6 +1635,78 @@ const sPrice = Number(sellingPrice) || 0;
             </div>
           </div>
 
+          {/* Live Costs vs Revenue Visual Chart */}
+          <div
+            style={{
+              background: "#fcf7f8",
+              border: "1px solid rgba(120, 54, 75, 0.16)",
+              borderRadius: "16px",
+              padding: "14px 16px",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", flexWrap: "wrap", gap: "8px" }}>
+              <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#78364b", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                Costs vs Revenue Projection
+              </span>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "0.75rem", fontWeight: 600, color: "#57484c" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                  <span style={{ width: "9px", height: "9px", borderRadius: "2px", background: "#d9536f" }} /> Total Cost
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                  <span style={{ width: "9px", height: "9px", borderRadius: "2px", background: "#16a34a" }} /> Revenue
+                </span>
+              </div>
+            </div>
+            {(() => {
+              const baseUnits = Math.max(10, breakEvenUnits || 20);
+              const steps = [0.25, 0.5, 0.75, 1, 1.35, 1.75].map((mult) => {
+                const u = Math.max(1, Math.round(baseUnits * mult));
+                return {
+                  units: u,
+                  cost: fCosts + u * cPrice,
+                  rev: u * sPrice,
+                  isBE: mult === 1,
+                };
+              });
+              const maxVal = Math.max(1, ...steps.map((st) => Math.max(st.cost, st.rev)));
+              return (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "10px", alignItems: "end", height: "128px", paddingTop: "14px" }}>
+                  {steps.map((st) => {
+                    const cH = Math.max(8, Math.round((st.cost / maxVal) * 86));
+                    const rH = Math.max(8, Math.round((st.rev / maxVal) * 86));
+                    return (
+                      <div key={st.units} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "5px" }}>
+                        <div style={{ display: "flex", alignItems: "flex-end", gap: "4px", height: "90px" }}>
+                          <div
+                            title={`Cost: ₹${st.cost.toLocaleString("en-IN")}`}
+                            style={{ width: "13px", height: `${cH}px`, background: "#d9536f", borderRadius: "4px 4px 0 0", transition: "height 0.25s ease" }}
+                          />
+                          <div
+                            title={`Revenue: ₹${st.rev.toLocaleString("en-IN")}`}
+                            style={{ width: "13px", height: `${rH}px`, background: "#16a34a", borderRadius: "4px 4px 0 0", transition: "height 0.25s ease" }}
+                          />
+                        </div>
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            fontWeight: st.isBE ? 700 : 600,
+                            color: st.isBE ? "#78364b" : "#66585c",
+                            background: st.isBE ? "#f6dba7" : "transparent",
+                            padding: st.isBE ? "1px 6px" : "0",
+                            borderRadius: "999px",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {st.units}u{st.isBE ? " ★" : ""}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </div>
+
           <button
             type="button"
             disabled={sending}
@@ -2144,7 +2216,7 @@ const TEAM_MEMBERS = [
   },
 ];
 
-function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat }) {
+function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat, onEnterDemo }) {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
 
@@ -2230,7 +2302,7 @@ function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat }) {
             }}
           >
             AI Guide
-            </button>
+          </button>
           <div className="auth" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             {user ? (
               <>
@@ -2279,6 +2351,23 @@ function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat }) {
               </>
             ) : (
               <>
+                <button
+                  type="button"
+                  onClick={() => { setOpen(false); onEnterDemo("career"); }}
+                  style={{
+                    background: "#f6dba7",
+                    color: "#4b1d2c",
+                    border: "1px solid #e2be84",
+                    borderRadius: "999px",
+                    padding: "8px 14px",
+                    fontSize: "0.84rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Try Demo ✨
+                </button>
                 <button className="btn ghost" onClick={() => { setOpen(false); onAuth("login"); }}>Login</button>
                 <button className="btn solid" onClick={() => { setOpen(false); onAuth("signup"); }}>Sign Up</button>
               </>
@@ -2287,7 +2376,7 @@ function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat }) {
         </nav>
         <button className="burger" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span /><span /><span />
-        </button>
+          </button>
       </div>
     </header>
   );
@@ -2872,6 +2961,15 @@ function AICounselorWorkspace({
   const [selectedMood, setSelectedMood] = useState("Confused / Need Clarity");
   const [checkinGoal, setCheckinGoal] = useState("");
   const [crossMemorySummary, setCrossMemorySummary] = useState("");
+  const [mentorLang, setMentorLang] = useState("English");
+  const [toastMsg, setToastMsg] = useState("");
+  const [slowWakeHint, setSlowWakeHint] = useState(false);
+  const [mobileTab, setMobileTab] = useState("chat");
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(""), 3800);
+  };
 
   const chatScrollBoxRef = useRef(null);
   const recognitionRef = useRef(null);
@@ -2908,7 +3006,9 @@ function AICounselorWorkspace({
     const voices = window.speechSynthesis.getVoices();
 
     const preferredVoice =
-      targetGender === "male"
+      mentorLang === "Hinglish"
+        ? voices.find((v) => /hi-IN|en-IN/i.test(v.lang)) || voices[0]
+        : targetGender === "male"
         ? voices.find((v) => /male|ravi|prabhat|david|mark|alex|daniel/i.test(v.name)) ||
           voices.find((v) => /en-IN|hi-IN/i.test(v.lang)) ||
           voices[0]
@@ -3042,6 +3142,15 @@ function AICounselorWorkspace({
   }, [messages, sending, quickOptions, counsellingMode]);
 
   useEffect(() => {
+    if (!sending) {
+      setSlowWakeHint(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlowWakeHint(true), 4500);
+    return () => clearTimeout(timer);
+  }, [sending]);
+
+  useEffect(() => {
     return () => {
       stopAvatarSpeech();
       if (animIdRef.current) cancelAnimationFrame(animIdRef.current);
@@ -3119,10 +3228,10 @@ function AICounselorWorkspace({
               setInput((prev) => (prev ? prev.trim() + " " + data.text : data.text));
             }
           } else {
-            alert("Could not transcribe audio. Please try again.");
+            showToast("Could not transcribe audio. Please try again.");
           }
         } catch {
-          alert("Backend unreachable for voice transcription.");
+          showToast("Backend unreachable for voice transcription.");
         } finally {
           setSending(false);
         }
@@ -3132,7 +3241,7 @@ function AICounselorWorkspace({
       mediaRecorder.start();
       setIsListening(true);
     } catch {
-      alert("Microphone access denied! Please click Allow when asked.");
+      showToast("Microphone access denied! Please click Allow when asked.");
     }
   };
 
@@ -3140,7 +3249,7 @@ function AICounselorWorkspace({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      alert("Please upload a file smaller than 10 MB.");
+      showToast("Please upload a file smaller than 10 MB.");
       return;
     }
     setSelectedFile(file);
@@ -3229,10 +3338,14 @@ function AICounselorWorkspace({
       : trimmed;
 
     const isFirstTurnInSession = messages.length === 0;
+    const langInstruction =
+      mentorLang === "Hinglish"
+        ? "\n\n[Please reply in friendly, encouraging Hinglish written in Roman English.]"
+        : "";
     const payloadText =
-      isFirstTurnInSession && crossMemorySummary
+      (isFirstTurnInSession && crossMemorySummary
         ? `${trimmed}\n\n[Previous Conversation History Context for continuity:\n${crossMemorySummary}]`
-        : trimmed;
+        : trimmed) + langInstruction;
 
     const optimisticMsg = { id: Date.now(), role: "user", message: displayMsg };
     setMessages((prev) => [...prev, optimisticMsg]);
@@ -3317,10 +3430,27 @@ function AICounselorWorkspace({
         ]);
       }
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        { id: Date.now() + 1, role: "assistant", message: "⚠️ Backend server unreachable. Make sure FastAPI is running." },
-      ]);
+      if (user?.isDemo) {
+        const demoReply =
+          mentorLang === "Hinglish"
+            ? `Bilkul! Maine aapki details note kar li hain. **${meta.name}** ke liye maine aapka step-by-step action plan right side mein ready kar diya hai — aap ise **Download PDF** bhi kar sakti hain!`
+            : `Got it! Based on what you shared, I've created a structured **${meta.name}** action plan in your right-hand Roadmap panel. You can check off each milestone or click **Download PDF** to save it!`;
+        setMessages((prev) => [...prev, { id: Date.now() + 1, role: "assistant", message: demoReply }]);
+        if (roadmap.length === 0) {
+          setRoadmap([
+            { id: Date.now() + 10, step_text: "Clarify your top 1–2 priorities for the next 30 days", is_done: true },
+            { id: Date.now() + 11, step_text: "Complete 1 focused interactive tool assessment", is_done: false },
+            { id: Date.now() + 12, step_text: "Block 45 minutes daily for consistent execution", is_done: false },
+            { id: Date.now() + 13, step_text: "Review weekly milestones & refine strategy with Pathwise AI", is_done: false },
+          ]);
+        }
+        setQuickOptions(["Give me a 7-day schedule", "What should I focus on first?", "How do I track progress?"]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          { id: Date.now() + 1, role: "assistant", message: "⚠️ AI server wake-up ho raha hai ya reachable nahi hai. 20–30 seconds baad dobara Send dabao." },
+        ]);
+      }
     } finally {
       setSending(false);
     }
@@ -3343,10 +3473,62 @@ function AICounselorWorkspace({
     sendMessage(`Feeling: ${selectedMood}. ${goalPart}`);
   };
 
+  const exportRoadmapPdf = () => {
+    if (roadmap.length === 0) {
+      showToast("Pehle check-in ya tool submit karke roadmap banao!");
+      return;
+    }
+    const win = window.open("", "_blank", "width=820,height=900");
+    if (!win) {
+      showToast("Popup blocked! Please allow popups to download PDF.");
+      return;
+    }
+    const doneTotal = roadmap.filter((r) => r.is_done).length;
+    const pctDone = Math.round((doneTotal / roadmap.length) * 100);
+    const rowsHtml = roadmap
+      .map(
+        (item, idx) => `
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #ead8dd;background:${item.is_done ? "#f8f1f3" : "#ffffff"};">
+          <span style="font-weight:700;color:#78364b;min-width:24px;">${item.is_done ? "☑" : "☐"}</span>
+          <div>
+            <div style="font-size:12px;color:#78364b;font-weight:700;">STEP ${idx + 1}</div>
+            <div style="font-size:15px;color:#2b2124;${item.is_done ? "text-decoration:line-through;opacity:0.7;" : ""}">${String(item.step_text || "").replace(/</g, "&lt;")}</div>
+          </div>
+        </div>`
+      )
+      .join("");
+    win.document.write(`
+      <!doctype html>
+      <html>
+        <head>
+          <title>Pathwise Action Plan - ${meta.name}</title>
+          <style>
+            body { font-family: system-ui, -apple-system, sans-serif; margin: 36px; color: #2b2124; background: #fff; }
+            .header { background: linear-gradient(135deg, #4b1d2c, #78364b); color: #fff; padding: 24px 28px; border-radius: 16px; margin-bottom: 24px; }
+            .badge { display: inline-block; background: #f6dba7; color: #4b1d2c; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="badge">PATHWISE AI • ACTION PLAN</div>
+            <h1 style="margin:0 0 6px;font-size:24px;">${meta.name}</h1>
+            <p style="margin:0;opacity:0.9;font-size:14px;">Prepared for: ${user.full_name || "Pathwise Member"} • Progress: ${doneTotal}/${roadmap.length} (${pctDone}%)</p>
+          </div>
+          ${rowsHtml}
+          <p style="margin-top:24px;font-size:12px;color:#66585c;text-align:center;">Generated by Pathwise Counseling Platform</p>
+        </body>
+      </html>
+    `);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 300);
+  };
+
   const completedCount = roadmap.filter((r) => r.is_done).length;
+  const roadmapPct = roadmap.length > 0 ? Math.round((completedCount / roadmap.length) * 100) : 0;
   const activeOptions = messages.length === 0 ? meta.starters : quickOptions;
   const userInitial = (user.full_name || user.email || "U").trim().charAt(0).toUpperCase();
-const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
+  const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
   const lastSession = previousChats[0] || null;
   const latestAssistantMsg = [...messages].reverse().find((m) => m.role === "assistant")?.message || meta.welcome;
   const mentorName = avatarGender === "male" ? "Aarav" : "Ananya";
@@ -3372,6 +3554,7 @@ const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
 
   return (
     <section
+      className="pw-workspace"
       style={{
         position: "fixed",
         top: 0,
@@ -3387,8 +3570,32 @@ const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
         zIndex: 10,
       }}
     >
+      {toastMsg && (
+        <div
+          role="status"
+          style={{
+            position: "fixed",
+            top: "18px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            background: "#4b1d2c",
+            color: "#f8e3ba",
+            border: "1px solid #e5b869",
+            padding: "10px 18px",
+            borderRadius: "999px",
+            fontSize: "0.85rem",
+            fontWeight: 600,
+            boxShadow: "0 10px 26px rgba(75, 29, 44, 0.35)",
+            zIndex: 9999,
+          }}
+        >
+          {toastMsg}
+        </div>
+      )}
+
       {/* LEFT COLLAPSIBLE DRAWER — FULL BURGUNDY THEME WITH ALL TOOLS */}
       <aside
+        className={`pw-drawer ${drawerOpen ? "is-open" : ""}`}
         style={{
           width: drawerOpen ? "272px" : "0px",
           minWidth: drawerOpen ? "272px" : "0px",
@@ -3662,7 +3869,7 @@ const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
 
       {/* CENTER PANEL (Expands to full width when isToolView is true) */}
       <div
-        className="pw-panel-pop pw-panel-delay-1"
+        className={`pw-panel-pop pw-panel-delay-1 pw-center ${!isToolView && mobileTab === "roadmap" ? "pw-hide-mobile" : ""}`}
         style={{
           flex: 1,
           minWidth: 0,
@@ -3742,7 +3949,87 @@ const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            {!isToolView && (
+              <div
+                className="pw-mobile-tabs"
+                style={{
+                  display: "none",
+                  background: "#f4e6ea",
+                  border: "1px solid rgba(120, 54, 75, 0.2)",
+                  borderRadius: "999px",
+                  padding: "3px",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setMobileTab("chat")}
+                  style={{
+                    border: "none",
+                    borderRadius: "999px",
+                    padding: "5px 11px",
+                    fontSize: "0.76rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    background: mobileTab === "chat" ? "#78364b" : "transparent",
+                    color: mobileTab === "chat" ? "#fff" : "#5e2c3c",
+                  }}
+                >
+                  Chat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileTab("roadmap")}
+                  style={{
+                    border: "none",
+                    borderRadius: "999px",
+                    padding: "5px 11px",
+                    fontSize: "0.76rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    background: mobileTab === "roadmap" ? "#78364b" : "transparent",
+                    color: mobileTab === "roadmap" ? "#fff" : "#5e2c3c",
+                  }}
+                >
+                  Roadmap ({roadmap.length})
+                </button>
+              </div>
+            )}
+
+            {!isToolView && (
+              <div
+                title="Mentor Language"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  background: "#f4e6ea",
+                  border: "1px solid rgba(120, 54, 75, 0.2)",
+                  borderRadius: "999px",
+                  padding: "2px",
+                }}
+              >
+                {["English", "Hinglish"].map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setMentorLang(lang)}
+                    style={{
+                      border: "none",
+                      borderRadius: "999px",
+                      padding: "5px 10px",
+                      fontSize: "0.74rem",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      background: mentorLang === lang ? "#78364b" : "transparent",
+                      color: mentorLang === lang ? "#fff" : "#5e2c3c",
+                    }}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {!isToolView && (
               <div
                 role="tablist"
@@ -4258,7 +4545,7 @@ const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
 
                 {sending && (
                   <div style={{ alignSelf: "flex-start", background: "#faf3f4", color: "#66585c", padding: "10px 16px", borderRadius: "18px", fontSize: "0.86rem" }}>
-                    Analyzing & building your plan...
+                    {slowWakeHint ? "Connecting to Pathwise AI server (first load may take ~30s)..." : "Analyzing & building your plan..."}
                   </div>
                 )}
 
@@ -4474,7 +4761,7 @@ const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
       {/* RIGHT PANEL — BURGUNDY THEME ROADMAP (Hidden automatically when a Tool is active) */}
       {!isToolView && (
         <aside
-          className="pw-panel-pop pw-panel-delay-2"
+          className={`pw-panel-pop pw-panel-delay-2 pw-roadmap ${mobileTab === "chat" ? "pw-hide-mobile" : ""}`}
           style={{
             width: "305px",
             minWidth: "305px",
@@ -4511,24 +4798,49 @@ const previousChats = sessions.filter((s) => s.session_id !== activeSessionId);
             >
               Live Session Notes & Roadmap
             </span>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontSize: "1.14rem", color: "#ffffff" }}>Start-to-End Action Plan</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+              <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#ffffff" }}>Start-to-End Action Plan</h3>
               {roadmap.length > 0 && (
                 <span
                   style={{
-                    fontSize: "0.75rem",
+                    fontSize: "0.73rem",
                     background: "rgba(246, 219, 167, 0.22)",
                     color: "#f8e3ba",
                     border: "1px solid rgba(246, 219, 167, 0.4)",
                     padding: "3px 9px",
                     borderRadius: "999px",
                     fontWeight: 700,
+                    whiteSpace: "nowrap",
                   }}
                 >
-                  {completedCount}/{roadmap.length} Done
+                  {completedCount}/{roadmap.length} ({roadmapPct}%)
                 </span>
               )}
             </div>
+            {roadmap.length > 0 && (
+              <div style={{ marginTop: "10px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                <div style={{ width: "100%", height: "6px", background: "rgba(255,255,255,0.16)", borderRadius: "999px", overflow: "hidden" }}>
+                  <div style={{ width: `${roadmapPct}%`, height: "100%", background: "#f6dba7", borderRadius: "999px", transition: "width 0.3s ease" }} />
+                </div>
+                <button
+                  type="button"
+                  onClick={exportRoadmapPdf}
+                  style={{
+                    width: "100%",
+                    background: "#f6dba7",
+                    color: "#4b1d2c",
+                    border: "none",
+                    borderRadius: "10px",
+                    padding: "7px 12px",
+                    fontSize: "0.8rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  ⬇ Download Action Plan (PDF)
+                </button>
+              </div>
+            )}
           </div>
 
           <SmartScrollArea
@@ -4821,7 +5133,7 @@ function ProgressPeekSection() {
   );
 }
 
-function Hero({ onAuth, user, onOpenChat }) {
+function Hero({ onAuth, user, onOpenChat, onEnterDemo }) {
   const [done, setDone] = useState([true, false, false]);
   const [stageIdx, setStageIdx] = useState(0);
   const [selectedFrameGender, setSelectedFrameGender] = useState("female");
@@ -4858,6 +5170,21 @@ function Hero({ onAuth, user, onOpenChat }) {
               >
                 {user ? "Start AI Counseling" : "Start your journey"}
               </button>
+              {!user && (
+                <button
+                  type="button"
+                  className="btn big"
+                  onClick={() => onEnterDemo("career")}
+                  style={{
+                    background: "#f6dba7",
+                    color: "#4b1d2c",
+                    border: "1.5px solid #e2be84",
+                    fontWeight: 700,
+                  }}
+                >
+                  Try Live Demo ✨
+                </button>
+              )}
               <button className="btn outline big" onClick={() => go("services")}>
                 Explore services
               </button>
@@ -5319,8 +5646,8 @@ function Footer({ onNavigateHome, onOpenAbout }) {
         </div>
         <div>
           <h4>Contact</h4>
-          <a href="mailto:hello@pathwise.example">hello@pathwise.example</a>
-          <a href="tel:+910000000000">+91 00000 00000</a>
+          <a href="mailto:support@pathwise.ai">support@pathwise.ai</a>
+          <span>Pathwise AI Guidance Platform</span>
           <span>Mumbai, India</span>
         </div>
         <div>
@@ -5465,6 +5792,16 @@ export default function App() {
     setView("home");
   };
 
+  const enterDemoMode = (cat = "career") => {
+    const demoUser = { full_name: "Demo Guest", email: "demo@pathwise.ai", isDemo: true };
+    setUser(demoUser);
+    setChatCat(cat);
+    setChatMode("text");
+    setChatAvatarGender("female");
+    setView("chat");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const openChatWithCategory = (cat, mode = "text", avatarGender = "female") => {
     setChatCat(cat);
     setChatMode(mode);
@@ -5501,6 +5838,32 @@ export default function App() {
           height: 0 !important;
           background: transparent !important;
         }
+        @media (max-width: 900px) {
+          .pw-workspace {
+            padding: 8px !important;
+            gap: 0 !important;
+          }
+          .pw-drawer {
+            position: fixed !important;
+            top: 8px !important;
+            left: 8px !important;
+            bottom: 8px !important;
+            z-index: 50 !important;
+          }
+          .pw-center {
+            margin-right: 0 !important;
+          }
+          .pw-roadmap {
+            width: 100% !important;
+            min-width: 100% !important;
+          }
+          .pw-hide-mobile {
+            display: none !important;
+          }
+          .pw-mobile-tabs {
+            display: inline-flex !important;
+          }
+        }
       `}</style>
       {!isChatView && !isProfileView && (
         <Navbar
@@ -5510,6 +5873,7 @@ export default function App() {
           view={view}
           setView={setView}
           onOpenChat={openChatWithCategory}
+          onEnterDemo={enterDemoMode}
         />
       )}
       {isChatView ? (
@@ -5553,7 +5917,7 @@ export default function App() {
       ) : (
         <>
           <main>
-            <Hero onAuth={setAuth} user={user} onOpenChat={openChatWithCategory} />
+            <Hero onAuth={setAuth} user={user} onOpenChat={openChatWithCategory} onEnterDemo={enterDemoMode} />
             <Services onAuth={setAuth} user={user} onOpenChat={openChatWithCategory} />
             <About
               onOpenAboutPage={() => {
