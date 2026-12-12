@@ -4,6 +4,136 @@ import "./App.css";
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
+const getLevelFromXp = (xp) => {
+  if (xp >= 500) return "Pathwise Master";
+  if (xp >= 200) return "Growth Builder";
+  return "Explorer";
+};
+
+function CommandPaletteModal({ open, onClose, onJumpCategory, onJumpTool, onEnterDemo, onToggleTheme, theme }) {
+  const [query, setQuery] = useState("");
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setTimeout(() => inputRef.current?.focus(), 40);
+    }
+  }, [open]);
+
+  if (!open) return null;
+
+  const commands = [
+    { id: "cmd_demo", group: "Quick Actions", title: "Try Live Demo Workspace", subtitle: "Open AI Counselor without signup", action: () => onEnterDemo("career") },
+    { id: "cmd_career", group: "AI Mentors", title: "Student & Career Counseling", subtitle: "1-on-1 Academic & Career Mentor", action: () => onJumpCategory("career", "text") },
+    { id: "cmd_business", group: "AI Mentors", title: "Business & Startup Counseling", subtitle: "Founder Strategy & Growth Mentor", action: () => onJumpCategory("business", "text") },
+    { id: "cmd_self", group: "AI Mentors", title: "Self-Development & Mindset", subtitle: "Habits, Confidence & CBT Reframing", action: () => onJumpCategory("self_dev", "text") },
+    { id: "cmd_avatar_f", group: "Live Avatars", title: "Talk 1-on-1 with Ananya", subtitle: "Female Live Voice AI Mentor", action: () => onJumpCategory("career", "avatar", "female") },
+    { id: "cmd_avatar_m", group: "Live Avatars", title: "Talk 1-on-1 with Aarav", subtitle: "Male Live Voice AI Mentor", action: () => onJumpCategory("career", "avatar", "male") },
+    { id: "cmd_theme", group: "Preferences", title: `Switch to ${theme === "dark" ? "Warm Cream" : "Midnight Burgundy"} Mode`, subtitle: "Toggle app color theme", action: onToggleTheme },
+    ...CAREER_TOOLS.map((t) => ({ id: t.id, group: "Student Tools", title: t.shortName, subtitle: t.subtitle, action: () => onJumpTool("career", t) })),
+    ...BUSINESS_TOOLS.map((t) => ({ id: t.id, group: "Business Tools", title: t.shortName, subtitle: t.subtitle, action: () => onJumpTool("business", t) })),
+    ...SELF_DEV_TOOLS.map((t) => ({ id: t.id, group: "Self-Dev Tools", title: t.shortName, subtitle: t.subtitle, action: () => onJumpTool("self_dev", t) })),
+  ];
+
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? commands.filter((c) => c.title.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q) || c.group.toLowerCase().includes(q))
+    : commands.slice(0, 9);
+
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(38, 12, 22, 0.56)",
+        backdropFilter: "blur(6px)",
+        zIndex: 9999,
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        padding: "80px 16px 24px",
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: "100%",
+          maxWidth: "560px",
+          background: "#ffffff",
+          borderRadius: "20px",
+          border: "1.5px solid rgba(120, 54, 75, 0.25)",
+          boxShadow: "0 26px 60px rgba(43, 14, 24, 0.35)",
+          overflow: "hidden",
+          textAlign: "left",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "14px 18px", borderBottom: "1px solid #f0e4e7", background: "#fcf8f9" }}>
+          <span style={{ fontSize: "1rem", color: "#78364b" }}>⌘</span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search tools, AI mentors, or actions..."
+            style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontSize: "0.95rem", color: "#2b2124" }}
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            style={{ border: "1px solid #e3d3d7", background: "#fff", color: "#78364b", borderRadius: "8px", padding: "3px 8px", fontSize: "0.75rem", fontWeight: 700, cursor: "pointer" }}
+          >
+            ESC
+          </button>
+        </div>
+
+        <div style={{ maxHeight: "360px", overflowY: "auto", padding: "10px" }}>
+          {filtered.length === 0 ? (
+            <p style={{ padding: "18px", textAlign: "center", color: "#66585c", fontSize: "0.88rem", margin: 0 }}>
+              No matching command found for "{query}".
+            </p>
+          ) : (
+            filtered.map((cmd) => (
+              <button
+                key={cmd.id}
+                type="button"
+                onClick={() => {
+                  cmd.action();
+                  onClose();
+                }}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  padding: "10px 12px",
+                  borderRadius: "12px",
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "#fdf4f6")}
+                onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+              >
+                <div>
+                  <div style={{ fontSize: "0.9rem", fontWeight: 600, color: "#2b2124" }}>{cmd.title}</div>
+                  <div style={{ fontSize: "0.76rem", color: "#66585c" }}>{cmd.subtitle}</div>
+                </div>
+                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "#78364b", background: "#f6eaed", padding: "3px 9px", borderRadius: "999px", whiteSpace: "nowrap" }}>
+                  {cmd.group}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const ICONS = {
   cap: "M2 9l10-5 10 5-10 5-10-5z M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5",
   chart: "M3 3v18h18 M7 15l4-4 3 3 5-6",
@@ -2216,7 +2346,7 @@ const TEAM_MEMBERS = [
   },
 ];
 
-function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat, onEnterDemo }) {
+function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat, onEnterDemo, onOpenPalette, xp, streak, theme, onToggleTheme }) {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
 
@@ -2303,6 +2433,72 @@ function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat, onEnterDemo
           >
             AI Guide
           </button>
+          <button
+            type="button"
+            onClick={() => { setOpen(false); onOpenPalette(); }}
+            title="Quick Command Search (Ctrl+K)"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              height: "34px",
+              padding: "0 11px",
+              borderRadius: "999px",
+              border: "1px solid rgba(120, 54, 75, 0.22)",
+              background: "#fdf7f8",
+              color: "#78364b",
+              fontSize: "0.78rem",
+              fontWeight: 600,
+              cursor: "pointer",
+              marginRight: "4px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <span>⌘K</span>
+            <span>Search</span>
+          </button>
+          <span
+            title={`Level: ${getLevelFromXp(xp)}`}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              height: "34px",
+              padding: "0 11px",
+              borderRadius: "999px",
+              background: "#f6dba7",
+              color: "#4b1d2c",
+              border: "1px solid #e2be84",
+              fontSize: "0.76rem",
+              fontWeight: 700,
+              marginRight: "4px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            🔥 {streak}d • ⚡ {xp} XP
+          </span>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title="Toggle Warm Cream / Midnight Burgundy Theme"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "34px",
+              height: "34px",
+              borderRadius: "50%",
+              border: "1px solid rgba(120, 54, 75, 0.22)",
+              background: theme === "dark" ? "#4b1d2c" : "#fff",
+              color: theme === "dark" ? "#f6dba7" : "#78364b",
+              fontSize: "0.9rem",
+              cursor: "pointer",
+              marginRight: "6px",
+              flexShrink: 0,
+            }}
+          >
+            {theme === "dark" ? "☀️" : "🌙"}
+          </button>
           <div className="auth" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             {user ? (
               <>
@@ -2376,7 +2572,7 @@ function Navbar({ onAuth, user, onLogout, view, setView, onOpenChat, onEnterDemo
         </nav>
         <button className="burger" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span /><span /><span />
-          </button>
+        </button>
       </div>
     </header>
   );
@@ -2659,7 +2855,7 @@ function AboutUsPage({ onBackHome, onOpenChat, onAuth, user }) {
   );
 }
 
-function UserProfileView({ user, onBackToChat, onBackServices, onLogout }) {
+function UserProfileView({ user, onBackToChat, onBackServices, onLogout, xp = 120, streak = 1 }) {
   const [stats, setStats] = useState({
     loading: true,
     totalChats: 0,
@@ -2869,6 +3065,51 @@ function UserProfileView({ user, onBackToChat, onBackServices, onLogout }) {
               {stats.loading ? "..." : `${completionPct}%`}
             </div>
           </div>
+
+          <div style={{ background: "linear-gradient(145deg, #4b1d2c, #78364b)", border: "1px solid #e5b869", borderRadius: "16px", padding: "16px", textAlign: "left", color: "#fff" }}>
+            <span style={{ fontSize: "0.78rem", color: "#f6dba7", fontWeight: 700 }}>{getLevelFromXp(xp)}</span>
+            <div style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginTop: "4px" }}>
+              ⚡ {xp} XP • 🔥 {streak}d
+            </div>
+          </div>
+        </div>
+
+        {/* 7-Day Mood & Productivity Analytics Chart */}
+        <div style={{ background: "#fcf7f8", border: "1px solid rgba(120, 54, 75, 0.14)", borderRadius: "16px", padding: "18px 20px", marginBottom: "20px", textAlign: "left" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", gap: "8px" }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: "1.02rem", color: "#78364b" }}>7-Day Mood & Productivity Trend</h3>
+              <span style={{ fontSize: "0.78rem", color: "#66585c" }}>Tracks your check-ins, focus sessions & completed milestones</span>
+            </div>
+            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#78364b", background: "#f6eaed", padding: "4px 10px", borderRadius: "999px" }}>
+              Active Streak: {streak} Days
+            </span>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "10px", alignItems: "end", height: "110px", paddingTop: "8px" }}>
+            {[
+              { day: "Mon", val: 45 },
+              { day: "Tue", val: 62 },
+              { day: "Wed", val: 58 },
+              { day: "Thu", val: 75 },
+              { day: "Fri", val: 82 },
+              { day: "Sat", val: 70 },
+              { day: "Today", val: Math.min(100, Math.max(40, completionPct || 86)) },
+            ].map((d, idx) => (
+              <div key={d.day} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
+                <div
+                  title={`${d.day}: ${d.val}% focus`}
+                  style={{
+                    width: "100%",
+                    maxWidth: "34px",
+                    height: `${Math.round((d.val / 100) * 76)}px`,
+                    borderRadius: "8px 8px 4px 4px",
+                    background: idx === 6 ? "linear-gradient(180deg, #e5b869, #78364b)" : "linear-gradient(180deg, #9b5167, #78364b)",
+                  }}
+                />
+                <span style={{ fontSize: "0.73rem", fontWeight: idx === 6 ? 700 : 600, color: idx === 6 ? "#78364b" : "#66585c" }}>{d.day}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "18px", textAlign: "left" }}>
@@ -2932,8 +3173,15 @@ function AICounselorWorkspace({
   category,
   initialMode = "text",
   initialAvatarGender = "female",
+  initialTool = null,
   onBackHome,
   onOpenProfile,
+  onOpenPalette,
+  xp = 120,
+  streak = 1,
+  onAwardXp,
+  theme = "light",
+  onToggleTheme,
 }) {
   const meta = COUNSELOR_META[category] || COUNSELOR_META.career;
   const makeSessionId = () => `sess_${Date.now()}`;
@@ -2943,7 +3191,21 @@ function AICounselorWorkspace({
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [isAvatarSpeaking, setIsAvatarSpeaking] = useState(false);
 
-  const [activeTool, setActiveTool] = useState(null);
+  const [activeTool, setActiveTool] = useState(initialTool);
+  const [voiceSpeed, setVoiceSpeed] = useState(1);
+  const [pomoSeconds, setPomoSeconds] = useState(25 * 60);
+  const [pomoRunning, setPomoRunning] = useState(false);
+  const [pomoMode, setPomoMode] = useState("focus");
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [customStepText, setCustomStepText] = useState("");
+  const [customStepPriority, setCustomStepPriority] = useState("High");
+  const [tourStep, setTourStep] = useState(() => {
+    try {
+      return localStorage.getItem("pathwise_tour_done") ? 0 : 1;
+    } catch {
+      return 0;
+    }
+  });
 
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [sessions, setSessions] = useState([]);
@@ -3017,7 +3279,7 @@ function AICounselorWorkspace({
           voices[0];
 
     if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.rate = 0.98;
+    utterance.rate = voiceSpeed;
     utterance.pitch = targetGender === "male" ? 0.9 : 1.07;
 
     utterance.onstart = () => setIsAvatarSpeaking(true);
@@ -3066,9 +3328,31 @@ function AICounselorWorkspace({
   };
 
   useEffect(() => {
+    if (initialTool) setActiveTool(initialTool);
+  }, [initialTool]);
+
+  useEffect(() => {
+    if (!pomoRunning) return;
+    const id = setInterval(() => {
+      setPomoSeconds((prev) => {
+        if (prev <= 1) {
+          setPomoRunning(false);
+          const nextMode = pomoMode === "focus" ? "break" : "focus";
+          setPomoMode(nextMode);
+          if (onAwardXp) onAwardXp(25);
+          showToast(nextMode === "break" ? "Focus complete! +25 XP — Take a 5 min break!" : "Break over! Ready for next focus block.");
+          return nextMode === "break" ? 5 * 60 : 25 * 60;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [pomoRunning, pomoMode]);
+
+  useEffect(() => {
     const freshId = makeSessionId();
     setActiveSessionId(freshId);
-    setActiveTool(null);
+    setActiveTool(initialTool || null);
     setMessages([]);
     setQuickOptions([]);
     setRoadmap([]);
@@ -3307,6 +3591,7 @@ function AICounselorWorkspace({
 
   const toggleRoadmapCheck = async (item) => {
     const nextState = !item.is_done;
+    if (nextState && onAwardXp) onAwardXp(15);
     setRoadmap((prev) =>
       prev.map((r) => (r.id === item.id ? { ...r, is_done: nextState } : r))
     );
@@ -3385,6 +3670,7 @@ function AICounselorWorkspace({
 
       const data = await res.json();
       if (res.ok) {
+        if (onAwardXp) onAwardXp(10);
         setMessages((prev) => [
           ...prev,
           { id: Date.now() + 1, role: "assistant", message: data.reply },
@@ -3524,6 +3810,35 @@ function AICounselorWorkspace({
     setTimeout(() => win.print(), 300);
   };
 
+  const copyPlanToClipboard = async () => {
+    if (roadmap.length === 0) {
+      showToast("Pehle check-in ya tool submit karke roadmap banao!");
+      return;
+    }
+    const lines = roadmap.map((item, idx) => `${item.is_done ? "✅" : "⬜"} Step ${idx + 1}: ${item.step_text}`);
+    const text = `*Pathwise Action Plan (${meta.name})*\n\n${lines.join("\n")}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("Action Plan copied for WhatsApp / Notes!");
+    } catch {
+      showToast("Could not copy automatically. Use Download PDF.");
+    }
+  };
+
+  const handleAddCustomStep = (e) => {
+    e.preventDefault();
+    const txt = customStepText.trim();
+    if (!txt) return;
+    const badgePrefix = customStepPriority === "High" ? "[High Priority] " : customStepPriority === "Quick Win" ? "[Quick Win] " : "";
+    setRoadmap((prev) => [...prev, { id: `custom_${Date.now()}`, step_text: `${badgePrefix}${txt}`, is_done: false, priority: customStepPriority }]);
+    setCustomStepText("");
+    if (onAwardXp) onAwardXp(10);
+    showToast("Custom step added! +10 XP");
+  };
+
+  const pomoMin = String(Math.floor(pomoSeconds / 60)).padStart(2, "0");
+  const pomoSec = String(pomoSeconds % 60).padStart(2, "0");
+
   const completedCount = roadmap.filter((r) => r.is_done).length;
   const roadmapPct = roadmap.length > 0 ? Math.round((completedCount / roadmap.length) * 100) : 0;
   const activeOptions = messages.length === 0 ? meta.starters : quickOptions;
@@ -3570,6 +3885,76 @@ function AICounselorWorkspace({
         zIndex: 10,
       }}
     >
+      {tourStep > 0 && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(38, 12, 22, 0.52)", backdropFilter: "blur(4px)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+          <div style={{ maxWidth: "430px", width: "100%", background: "#fff", borderRadius: "22px", border: "1.5px solid #e5b869", padding: "24px", boxShadow: "0 22px 50px rgba(43, 14, 24, 0.35)", textAlign: "left" }}>
+            <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "#78364b", background: "#f6eaed", padding: "3px 10px", borderRadius: "999px" }}>
+              QUICK TOUR • STEP {tourStep} OF 3
+            </span>
+            <h3 style={{ margin: "10px 0 6px", fontSize: "1.22rem", color: "#4b1d2c" }}>
+              {tourStep === 1 ? "1. Pick an Interactive AI Tool" : tourStep === 2 ? "2. Chat or Talk with Live Avatars" : "3. Track & Export Your Roadmap"}
+            </h3>
+            <p style={{ margin: "0 0 18px", fontSize: "0.9rem", color: "#57484c", lineHeight: 1.55 }}>
+              {tourStep === 1
+                ? "Left burgundy drawer mein 11 specialized Student, Business aur Self-Development tools hain. Ya Ctrl+K daba kar turant search karo!"
+                : tourStep === 2
+                ? "Text Counselling ya Live Avatar Mentor (Ananya / Aarav) switch karo, aur English / Hinglish toggle use karo."
+                : "Right panel mein aapka Action Plan live banta hai—custom steps add karo, WhatsApp ke liye copy karo, ya PDF download karo!"}
+            </p>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <button
+                type="button"
+                onClick={() => { setTourStep(0); localStorage.setItem("pathwise_tour_done", "1"); }}
+                style={{ border: "none", background: "none", color: "#66585c", fontSize: "0.84rem", fontWeight: 600, cursor: "pointer" }}
+              >
+                Skip Tour
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (tourStep < 3) setTourStep(tourStep + 1);
+                  else { setTourStep(0); localStorage.setItem("pathwise_tour_done", "1"); }
+                }}
+                style={{ background: "#78364b", color: "#fff", border: "none", borderRadius: "999px", padding: "8px 18px", fontSize: "0.85rem", fontWeight: 600, cursor: "pointer" }}
+              >
+                {tourStep < 3 ? "Next →" : "Let's Go! ✨"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {summaryOpen && (
+        <div onClick={() => setSummaryOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(38, 12, 22, 0.52)", backdropFilter: "blur(4px)", zIndex: 9997, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: "500px", width: "100%", background: "#fff", borderRadius: "22px", border: "1.5px solid rgba(120, 54, 75, 0.25)", padding: "24px", boxShadow: "0 22px 50px rgba(43, 14, 24, 0.3)", textAlign: "left" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+              <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "#78364b", background: "#f6eaed", padding: "3px 10px", borderRadius: "999px" }}>
+                SESSION INSIGHTS ✨
+              </span>
+              <button type="button" onClick={() => setSummaryOpen(false)} style={{ border: "none", background: "none", fontSize: "1.2rem", cursor: "pointer", color: "#78364b" }}>×</button>
+            </div>
+            <h3 style={{ margin: "0 0 8px", fontSize: "1.2rem", color: "#4b1d2c" }}>{meta.name} Summary</h3>
+            <p style={{ margin: "0 0 12px", fontSize: "0.86rem", color: "#57484c", lineHeight: 1.55 }}>
+              <strong>Messages Exchanged:</strong> {messages.length} • <strong>Mood:</strong> {selectedMood} • <strong>Roadmap Progress:</strong> {completedCount}/{roadmap.length} ({roadmapPct}%)
+            </p>
+            <div style={{ background: "#fcf7f8", border: "1px solid rgba(120, 54, 75, 0.14)", borderRadius: "14px", padding: "12px 14px", marginBottom: "14px" }}>
+              <strong style={{ fontSize: "0.82rem", color: "#78364b", display: "block", marginBottom: "6px" }}>Latest Guidance Highlight:</strong>
+              <p style={{ margin: 0, fontSize: "0.84rem", color: "#2b2124", lineHeight: 1.5 }}>
+                {latestAssistantMsg.slice(0, 260)}{latestAssistantMsg.length > 260 ? "..." : ""}
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+              <button type="button" onClick={copyPlanToClipboard} style={{ background: "#f6dba7", color: "#4b1d2c", border: "none", borderRadius: "10px", padding: "8px 14px", fontSize: "0.83rem", fontWeight: 700, cursor: "pointer" }}>
+                Copy Plan
+              </button>
+              <button type="button" onClick={exportRoadmapPdf} style={{ background: "#78364b", color: "#fff", border: "none", borderRadius: "10px", padding: "8px 14px", fontSize: "0.83rem", fontWeight: 600, cursor: "pointer" }}>
+                Download PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {toastMsg && (
         <div
           role="status"
@@ -3950,6 +4335,98 @@ function AICounselorWorkspace({
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <div
+              title="Pomodoro Deep Focus Timer"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                background: pomoRunning ? "#4b1d2c" : "#f4e6ea",
+                color: pomoRunning ? "#f6dba7" : "#4b1d2c",
+                border: "1px solid rgba(120, 54, 75, 0.24)",
+                borderRadius: "999px",
+                padding: "4px 10px",
+                fontSize: "0.76rem",
+                fontWeight: 700,
+              }}
+            >
+              <span>⏱ {pomoMin}:{pomoSec}</span>
+              <button
+                type="button"
+                onClick={() => setPomoRunning((r) => !r)}
+                style={{ border: "none", background: "none", color: "inherit", cursor: "pointer", fontWeight: 700, padding: "0 2px" }}
+              >
+                {pomoRunning ? "⏸" : "▶"}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setPomoRunning(false); setPomoMode("focus"); setPomoSeconds(25 * 60); }}
+                title="Reset Timer"
+                style={{ border: "none", background: "none", color: "inherit", cursor: "pointer", fontWeight: 700, padding: "0 2px" }}
+              >
+                ↺
+              </button>
+            </div>
+
+            {!isToolView && (
+              <button
+                type="button"
+                onClick={() => setSummaryOpen(true)}
+                title="Summarize Session & Key Insights"
+                style={{
+                  background: "#f6dba7",
+                  color: "#4b1d2c",
+                  border: "1px solid #e2be84",
+                  borderRadius: "999px",
+                  padding: "5px 11px",
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                Summarize ✨
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenPalette}
+              title="Command Palette (Ctrl+K)"
+              style={{
+                background: "#fff",
+                color: "#78364b",
+                border: "1px solid rgba(120, 54, 75, 0.24)",
+                borderRadius: "999px",
+                padding: "5px 10px",
+                fontSize: "0.74rem",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              ⌘K
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title="Toggle Theme"
+              style={{
+                background: theme === "dark" ? "#4b1d2c" : "#fff",
+                color: theme === "dark" ? "#f6dba7" : "#78364b",
+                border: "1px solid rgba(120, 54, 75, 0.24)",
+                borderRadius: "50%",
+                width: "29px",
+                height: "29px",
+                fontSize: "0.8rem",
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {theme === "dark" ? "☀️" : "🌙"}
+            </button>
+
             {!isToolView && (
               <div
                 className="pw-mobile-tabs"
@@ -4267,6 +4744,27 @@ function AICounselorWorkspace({
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                      <div style={{ display: "inline-flex", background: "rgba(255, 255, 255, 0.12)", borderRadius: "999px", padding: "2px" }}>
+                        {[0.9, 1, 1.15].map((spd) => (
+                          <button
+                            key={spd}
+                            type="button"
+                            onClick={() => setVoiceSpeed(spd)}
+                            style={{
+                              border: "none",
+                              borderRadius: "999px",
+                              padding: "2px 7px",
+                              fontSize: "0.69rem",
+                              fontWeight: 700,
+                              cursor: "pointer",
+                              background: voiceSpeed === spd ? "#f6dba7" : "transparent",
+                              color: voiceSpeed === spd ? "#4b1d2c" : "#f8e3ba",
+                            }}
+                          >
+                            {spd}x
+                          </button>
+                        ))}
+                      </div>
                       <button
                         type="button"
                         onClick={() => speakAvatarReply(latestAssistantMsg, avatarGender)}
@@ -4822,23 +5320,40 @@ function AICounselorWorkspace({
                 <div style={{ width: "100%", height: "6px", background: "rgba(255,255,255,0.16)", borderRadius: "999px", overflow: "hidden" }}>
                   <div style={{ width: `${roadmapPct}%`, height: "100%", background: "#f6dba7", borderRadius: "999px", transition: "width 0.3s ease" }} />
                 </div>
-                <button
-                  type="button"
-                  onClick={exportRoadmapPdf}
-                  style={{
-                    width: "100%",
-                    background: "#f6dba7",
-                    color: "#4b1d2c",
-                    border: "none",
-                    borderRadius: "10px",
-                    padding: "7px 12px",
-                    fontSize: "0.8rem",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
-                >
-                  ⬇ Download Action Plan (PDF)
-                </button>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "7px" }}>
+                  <button
+                    type="button"
+                    onClick={copyPlanToClipboard}
+                    style={{
+                      background: "rgba(255, 255, 255, 0.15)",
+                      color: "#f8e3ba",
+                      border: "1px solid rgba(248, 227, 186, 0.35)",
+                      borderRadius: "10px",
+                      padding: "7px 8px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    📋 Copy Plan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportRoadmapPdf}
+                    style={{
+                      background: "#f6dba7",
+                      color: "#4b1d2c",
+                      border: "none",
+                      borderRadius: "10px",
+                      padding: "7px 8px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    ⬇ Save PDF
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -4892,6 +5407,63 @@ function AICounselorWorkspace({
               ))
             )}
           </SmartScrollArea>
+
+          <form onSubmit={handleAddCustomStep} style={{ marginTop: "10px", paddingTop: "10px", borderTop: "1px solid rgba(248, 227, 186, 0.2)", display: "flex", flexDirection: "column", gap: "6px" }}>
+            <div style={{ display: "flex", gap: "5px" }}>
+              {["High", "Quick Win"].map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setCustomStepPriority(tag)}
+                  style={{
+                    border: "none",
+                    borderRadius: "999px",
+                    padding: "3px 9px",
+                    fontSize: "0.68rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    background: customStepPriority === tag ? "#f6dba7" : "rgba(255,255,255,0.12)",
+                    color: customStepPriority === tag ? "#4b1d2c" : "#f8e3ba",
+                  }}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: "6px" }}>
+              <input
+                type="text"
+                value={customStepText}
+                onChange={(e) => setCustomStepText(e.target.value)}
+                placeholder="+ Add custom step..."
+                style={{
+                  flex: 1,
+                  padding: "7px 10px",
+                  borderRadius: "10px",
+                  border: "1px solid rgba(248, 227, 186, 0.3)",
+                  background: "rgba(255, 255, 255, 0.12)",
+                  color: "#fff",
+                  fontSize: "0.8rem",
+                  outline: "none",
+                }}
+              />
+              <button
+                type="submit"
+                style={{
+                  background: "#f6dba7",
+                  color: "#4b1d2c",
+                  border: "none",
+                  borderRadius: "10px",
+                  padding: "0 12px",
+                  fontWeight: 700,
+                  fontSize: "0.82rem",
+                  cursor: "pointer",
+                }}
+              >
+                Add
+              </button>
+            </div>
+          </form>
         </aside>
       )}
     </section>
@@ -5188,6 +5760,29 @@ function Hero({ onAuth, user, onOpenChat, onEnterDemo }) {
               <button className="btn outline big" onClick={() => go("services")}>
                 Explore services
               </button>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "22px" }}>
+              {[
+                { val: "11+ AI Tools", sub: "Student, Business & Mindset" },
+                { val: "2 Live Avatars", sub: "Ananya & Aarav Voice" },
+                { val: "1-Click PDF", sub: "Actionable Roadmaps" },
+              ].map((st) => (
+                <div
+                  key={st.val}
+                  style={{
+                    background: "rgba(255, 255, 255, 0.72)",
+                    border: "1px solid rgba(120, 54, 75, 0.18)",
+                    borderRadius: "14px",
+                    padding: "9px 14px",
+                    textAlign: "left",
+                    boxShadow: "0 6px 16px rgba(120, 54, 75, 0.06)",
+                  }}
+                >
+                  <strong style={{ display: "block", fontSize: "0.92rem", color: "#78364b" }}>{st.val}</strong>
+                  <span style={{ fontSize: "0.74rem", color: "#57484c" }}>{st.sub}</span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -5771,12 +6366,44 @@ export default function App() {
   const [chatCat, setChatCat] = useState("career");
   const [chatMode, setChatMode] = useState("text");
   const [chatAvatarGender, setChatAvatarGender] = useState("female");
+  const [selectedToolOnOpen, setSelectedToolOnOpen] = useState(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem("pathwise_theme") || "light");
+  const [xp, setXp] = useState(() => Number(localStorage.getItem("pathwise_xp") || 120));
+  const [streak] = useState(() => Number(localStorage.getItem("pathwise_streak") || 3));
   const [top, setTop] = useState(false);
+
+  const awardXp = (pts = 10) => {
+    setXp((prev) => {
+      const next = prev + pts;
+      localStorage.setItem("pathwise_xp", String(next));
+      return next;
+    });
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      localStorage.setItem("pathwise_theme", next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     const f = () => setTop(window.scrollY > 600);
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((p) => !p);
+      }
+      if (e.key === "Escape") setPaletteOpen(false);
+    };
     window.addEventListener("scroll", f);
-    return () => window.removeEventListener("scroll", f);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("scroll", f);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   const handleAuthSuccess = (u) => {
@@ -5802,12 +6429,21 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const openChatWithCategory = (cat, mode = "text", avatarGender = "female") => {
+  const openChatWithCategory = (cat, mode = "text", avatarGender = "female", toolObj = null) => {
     setChatCat(cat);
     setChatMode(mode);
     setChatAvatarGender(avatarGender);
+    setSelectedToolOnOpen(toolObj);
     setView("chat");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const jumpToTool = (cat, toolObj) => {
+    if (!user) {
+      const demoUser = { full_name: "Demo Guest", email: "demo@pathwise.ai", isDemo: true };
+      setUser(demoUser);
+    }
+    openChatWithCategory(cat, "text", "female", toolObj);
   };
 
   const navigateHomeSection = (sectionId = "home") => {
@@ -5838,6 +6474,26 @@ export default function App() {
           height: 0 !important;
           background: transparent !important;
         }
+        .pw-theme-dark {
+          background: #230c14 !important;
+          color: #f8ecef !important;
+        }
+        .pw-theme-dark .section,
+        .pw-theme-dark .about,
+        .pw-theme-dark .hero {
+          background: #230c14 !important;
+          color: #f8ecef !important;
+        }
+        .pw-theme-dark h1, .pw-theme-dark h2, .pw-theme-dark h3 {
+          color: #f6dba7 !important;
+        }
+        .pw-theme-dark p, .pw-theme-dark .lead {
+          color: #e6d4d9 !important;
+        }
+        .pw-theme-dark .pw-center {
+          background: #2e111b !important;
+          color: #f8ecef !important;
+        }
         @media (max-width: 900px) {
           .pw-workspace {
             padding: 8px !important;
@@ -5865,6 +6521,7 @@ export default function App() {
           }
         }
       `}</style>
+      <div className={theme === "dark" ? "pw-theme-dark" : ""}>
       {!isChatView && !isProfileView && (
         <Navbar
           onAuth={setAuth}
@@ -5874,6 +6531,11 @@ export default function App() {
           setView={setView}
           onOpenChat={openChatWithCategory}
           onEnterDemo={enterDemoMode}
+          onOpenPalette={() => setPaletteOpen(true)}
+          xp={xp}
+          streak={streak}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
       )}
       {isChatView ? (
@@ -5882,11 +6544,19 @@ export default function App() {
           category={chatCat}
           initialMode={chatMode}
           initialAvatarGender={chatAvatarGender}
+          initialTool={selectedToolOnOpen}
           onBackHome={() => {
+            setSelectedToolOnOpen(null);
             setView("home");
             setTimeout(() => go("services"), 100);
           }}
           onOpenProfile={() => setView("profile")}
+          onOpenPalette={() => setPaletteOpen(true)}
+          xp={xp}
+          streak={streak}
+          onAwardXp={awardXp}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
       ) : isProfileView ? (
         <UserProfileView
@@ -5897,6 +6567,8 @@ export default function App() {
             setTimeout(() => go("services"), 100);
           }}
           onLogout={handleLogout}
+          xp={xp}
+          streak={streak}
         />
       ) : view === "about" ? (
         <>
@@ -5940,6 +6612,19 @@ export default function App() {
       )}
       {top && !isChatView && !isProfileView && <button className="to-top" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑</button>}
       {auth && <AuthModal mode={auth} setMode={setAuth} onClose={() => setAuth(null)} onSuccess={handleAuthSuccess} />}
+      <CommandPaletteModal
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onJumpCategory={(cat, mode, gender = "female") => {
+          if (!user) enterDemoMode(cat);
+          else openChatWithCategory(cat, mode, gender);
+        }}
+        onJumpTool={jumpToTool}
+        onEnterDemo={enterDemoMode}
+        onToggleTheme={toggleTheme}
+        theme={theme}
+      />
+      </div>
     </>
   );
 }
