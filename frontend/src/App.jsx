@@ -6401,7 +6401,7 @@ function Services({ onAuth, user, onOpenChat, onOpenServiceDetail }) {
           {SERVICES.map((s, i) => (
             <article
               key={s.title}
-              className={`card ${open === i ? "expanded" : ""}`}
+              className={`card pw-blend-card ${open === i ? "expanded" : ""}`}
               style={{ cursor: "pointer", transition: "transform 0.2s ease, box-shadow 0.2s ease" }}
               onClick={() => onOpenServiceDetail(s.id)}
             >
@@ -6477,7 +6477,7 @@ function Why({ onOpenPage }) {
           {WHY.map((w, idx) => (
             <div
               key={w.title}
-              className="why-item"
+              className="why-item pw-blend-card"
               onClick={() => onOpenPage(targets[idx] || "about")}
               style={{ cursor: "pointer", transition: "transform 0.18s ease" }}
             >
@@ -6699,7 +6699,7 @@ function BeforeAfterSection({ onEnterDemo }) {
           <p>See what changes when your goals, tools, and AI mentor live in one calm workspace.</p>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "18px" }}>
-          <div style={{ background: "#f7ecee", border: "1px solid rgba(120, 54, 75, 0.2)", borderRadius: "20px", padding: "24px" }}>
+          <div className="pw-blend-card" style={{ borderRadius: "20px", padding: "24px" }}>
             <div style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#78364b", marginBottom: "10px" }}>
               Before Pathwise
             </div>
@@ -6710,7 +6710,7 @@ function BeforeAfterSection({ onEnterDemo }) {
               <li>Overthinking decisions alone late at night</li>
             </ul>
           </div>
-          <div style={{ background: "linear-gradient(135deg, #fffdf9, #fdf3de)", border: "1.5px solid #e2be84", borderRadius: "20px", padding: "24px", boxShadow: "0 14px 32px rgba(120, 54, 75, 0.08)" }}>
+          <div className="pw-blend-card" style={{ borderRadius: "20px", padding: "24px" }}>
             <div style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#8a5a14", marginBottom: "10px" }}>
               After Pathwise
             </div>
@@ -6772,7 +6772,7 @@ function TestimonialsAndFaqSection({ onOpenPage }) {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               {filteredStories.map((t) => (
-                <div key={t.id} style={{ background: "#fff", border: "1px solid rgba(120, 54, 75, 0.14)", borderRadius: "16px", padding: "16px 18px" }}>
+                <div key={t.id} className="pw-blend-card" style={{ borderRadius: "16px", padding: "16px 18px" }}>
                   <p style={{ margin: "0 0 10px", fontSize: "0.92rem", color: "#3d2f34", lineHeight: 1.6 }}>"{t.quote}"</p>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem" }}>
                     <strong style={{ color: "#78364b" }}>{t.name} • {t.role}</strong>
@@ -6799,7 +6799,7 @@ function TestimonialsAndFaqSection({ onOpenPage }) {
               {HOME_FAQS.map((item, idx) => {
                 const isOpen = openFaq === idx;
                 return (
-                  <div key={item.q} style={{ background: "#fff", border: "1px solid rgba(120, 54, 75, 0.15)", borderRadius: "14px", overflow: "hidden" }}>
+                  <div key={item.q} className="pw-blend-card" style={{ borderRadius: "14px", overflow: "hidden" }}>
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? -1 : idx)}
@@ -6918,6 +6918,7 @@ function ServiceDetailPage({ initialTrack = "career", onBackHome, onJumpTool, on
           {toolsList.map((tool) => (
             <div
               key={tool.id}
+              className="pw-blend-card"
               onClick={() => onJumpTool(track, tool)}
               style={{
                 background: "#fff",
@@ -7007,6 +7008,7 @@ function MentorsShowcasePage({ onBackHome, onOpenChat, onEnterDemo, user }) {
           {mentors.map((m) => (
             <div
               key={m.name}
+              className="pw-blend-card"
               style={{
                 background: "#fff",
                 borderRadius: "24px",
@@ -7112,6 +7114,7 @@ function ResourcesPage({ onBackHome, onOpenChat, onEnterDemo, user }) {
           {items.map((item) => (
             <article
               key={item.id}
+              className="pw-blend-card"
               onClick={() => setActiveGuide(item)}
               style={{
                 background: "#fff",
@@ -7256,7 +7259,7 @@ function PlansFaqPage({ onBackHome, onEnterDemo, onAuth, user }) {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "20px", maxWidth: "820px", margin: "0 auto 40px" }}>
-          <div style={{ background: "#fff", borderRadius: "22px", padding: "26px", border: "1px solid rgba(120, 54, 75, 0.16)" }}>
+          <div className="pw-blend-card" style={{ borderRadius: "22px", padding: "26px" }}>
             <h3 style={{ margin: "0 0 6px", color: "#2b2124" }}>Explorer (Free)</h3>
             <div style={{ fontSize: "2rem", fontWeight: 800, color: "#78364b", marginBottom: "12px" }}>₹0</div>
             <ul style={{ margin: "0 0 20px", paddingLeft: "18px", color: "#5c4d52", lineHeight: 1.8, fontSize: "0.9rem" }}>
@@ -7564,6 +7567,32 @@ export default function App() {
         }
         .pw-theme-dark p, .pw-theme-dark .lead {
           color: #e6d4d9 !important;
+        }
+        .pw-blend-card {
+          background: linear-gradient(135deg, #fcf6f2 0%, #f9ebd2 52%, #f1d9e0 100%) !important;
+          border: 1.5px solid rgba(120, 54, 75, 0.2) !important;
+          box-shadow: 0 10px 26px rgba(75, 29, 44, 0.08) !important;
+          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease !important;
+          will-change: transform;
+        }
+        .pw-blend-card:hover {
+          transform: translateY(-7px) scale(1.015) !important;
+          box-shadow: 0 22px 44px rgba(120, 54, 75, 0.2), 0 0 0 1px rgba(216, 166, 87, 0.45) !important;
+          border-color: rgba(120, 54, 75, 0.42) !important;
+          background: linear-gradient(135deg, #fffaf6 0%, #f6dba7 48%, #ebd0d8 100%) !important;
+        }
+        .pw-blend-card:active {
+          transform: translateY(-2px) scale(0.985) !important;
+          box-shadow: 0 8px 18px rgba(120, 54, 75, 0.16) !important;
+        }
+        .pw-theme-dark .pw-blend-card {
+          background: linear-gradient(135deg, #3a1622 0%, #4b1d2c 55%, #5c3a21 100%) !important;
+          border-color: rgba(246, 219, 167, 0.28) !important;
+          color: #f8ecef !important;
+        }
+        .pw-theme-dark .pw-blend-card:hover {
+          background: linear-gradient(135deg, #4b1d2c 0%, #63273b 55%, #754a28 100%) !important;
+          border-color: rgba(246, 219, 167, 0.55) !important;
         }
         .pw-theme-dark .pw-center {
           background: #2e111b !important;
