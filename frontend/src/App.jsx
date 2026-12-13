@@ -2711,7 +2711,9 @@ function Navbar({
                   { label: "🛠️ Services & Tools", active: view === "service-detail", action: () => navigatePage("service-detail") },
                   { label: "🎙️ Live Mentors (Ava & Ethan)", active: view === "mentors", action: () => navigatePage("mentors") },
                   { label: "📚 Resources & Playbooks", active: view === "resources", action: () => navigatePage("resources") },
-                  { label: "💎 Plans & FAQ", active: view === "plans", action: () => navigatePage("plans") },
+                  { label: "⭐ User Reviews", active: view === "reviews", action: () => navigatePage("reviews") },
+                  { label: "❓ FAQs", active: view === "faqs", action: () => navigatePage("faqs") },
+                  { label: "💎 Plans & Pricing", active: view === "plans", action: () => navigatePage("plans") },
                   { label: "✨ Open AI Counselor", active: false, action: handleAiGuideClick },
                 ].map((item) => (
                   <button
@@ -6389,33 +6391,35 @@ const CARD_STYLES = [
 ];
 
 function Services({ onAuth, user, onOpenChat, onOpenServiceDetail }) {
-  const [open, setOpen] = useState(null);
   return (
     <section id="services" className="section">
       <div className="wrap">
         <div className="head">
           <h2>Support for every stage of life</h2>
-          <p>Click any counseling track to explore its interactive tools, sample roadmap, and live AI mentors.</p>
+          <p>Pick a counseling track to start your session or explore its tools.</p>
         </div>
         <div className="cards">
-          {SERVICES.map((s, i) => (
+          {SERVICES.map((s) => (
             <article
               key={s.title}
-              className={`card pw-blend-card ${open === i ? "expanded" : ""}`}
-              style={{ cursor: "pointer", transition: "transform 0.2s ease, box-shadow 0.2s ease" }}
-              onClick={() => onOpenServiceDetail(s.id)}
+              className="card pw-blend-card"
+              style={{
+                cursor: "pointer",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "14px",
+              }}
+              onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
             >
-              <div className="tile"><Icon name={s.icon} /></div>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-              <ul className="points">
-                {s.points.map((pt) => (
-                  <li key={pt}>{pt}</li>
-                ))}
-              </ul>
-              <div className="card-actions" onClick={(e) => e.stopPropagation()}>
+              <div>
+                <div className="tile"><Icon name={s.icon} /></div>
+                <h3>{s.title}</h3>
+                <p style={{ marginBottom: 0 }}>{s.text}</p>
+              </div>
+              <div className="card-actions" onClick={(e) => e.stopPropagation()} style={{ marginTop: "6px" }}>
                 <button className="link" onClick={() => onOpenServiceDetail(s.id)}>
-                  Explore Track & Tools →
+                  Explore Track →
                 </button>
                 <button
                   className="btn solid small"
@@ -6467,26 +6471,54 @@ function HowItWorks() {
 function Why({ onOpenPage }) {
   const targets = ["mentors", "privacy", "resources", "service-detail"];
   return (
-    <section className="section">
+    <section className="section" style={{ paddingTop: "24px" }}>
       <div className="wrap">
         <div className="head">
           <h2>Why choose Pathwise</h2>
-          <p>Built to feel safe, simple and genuinely useful — click any card to explore.</p>
+          <p>Built to feel safe, simple and genuinely useful.</p>
         </div>
-        <div className="why">
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+            gap: "26px",
+            paddingTop: "8px",
+          }}
+        >
           {WHY.map((w, idx) => (
             <div
               key={w.title}
-              className="why-item pw-blend-card"
               onClick={() => onOpenPage(targets[idx] || "about")}
-              style={{ cursor: "pointer", transition: "transform 0.18s ease" }}
+              style={{
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "14px",
+                padding: "8px 4px",
+                borderTop: "2px solid rgba(120, 54, 75, 0.16)",
+                paddingTop: "18px",
+              }}
             >
-              <Icon name={w.icon} />
+              <div
+                style={{
+                  width: "40px",
+                  height: "40px",
+                  borderRadius: "50%",
+                  background: "rgba(120, 54, 75, 0.1)",
+                  color: "#78364b",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <Icon name={w.icon} />
+              </div>
               <div>
-                <h3>{w.title}</h3>
-                <p>{w.text}</p>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#78364b", display: "inline-block", marginTop: "6px" }}>
-                  Learn more →
+                <h3 style={{ margin: "0 0 6px", fontSize: "1.04rem", color: "#4b1d2c" }}>{w.title}</h3>
+                <p style={{ margin: 0, fontSize: "0.9rem", color: "#5c4d52", lineHeight: 1.55 }}>{w.text}</p>
+                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#78364b", display: "inline-block", marginTop: "8px" }}>
+                  Explore →
                 </span>
               </div>
             </div>
@@ -6530,7 +6562,9 @@ function Footer({ onNavigateHome, onOpenPage }) {
           <button onClick={() => onOpenPage("service-detail")}>Services & Tools</button>
           <button onClick={() => onOpenPage("mentors")}>AI Mentors (Ava & Ethan)</button>
           <button onClick={() => onOpenPage("resources")}>Resources & Playbooks</button>
-          <button onClick={() => onOpenPage("plans")}>Plans & FAQ</button>
+          <button onClick={() => onOpenPage("reviews")}>User Reviews</button>
+          <button onClick={() => onOpenPage("faqs")}>FAQs</button>
+          <button onClick={() => onOpenPage("plans")}>Plans & Pricing</button>
         </div>
         <div>
           <h4>Legal & Contact</h4>
@@ -6690,42 +6724,142 @@ const HOME_FAQS = [
   },
 ];
 
+function JourneyDiagramSection({ onOpenPage, onEnterDemo }) {
+  const nodes = [
+    {
+      step: "1. Share Your Goal",
+      desc: "Pick Student, Business, or Self-Dev and tell us where you feel stuck.",
+      icon: "🎯",
+      action: () => onEnterDemo("career"),
+    },
+    {
+      step: "2. 1-on-1 Call with Ava or Ethan",
+      desc: "Talk live with voice & expressions or chat calmly at your own pace.",
+      icon: "🎙️",
+      action: () => onOpenPage("mentors"),
+    },
+    {
+      step: "3. Interactive Tools & Live Roadmap",
+      desc: "Turn advice into a clear weekly checklist, calculators, and daily habits.",
+      icon: "🧭",
+      action: () => onOpenPage("service-detail"),
+    },
+  ];
+
+  return (
+    <section className="section" style={{ paddingTop: "36px", paddingBottom: "28px" }}>
+      <div className="wrap">
+        <div className="head" style={{ marginBottom: "34px" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8a5a14" }}>
+            How Everything Connects
+          </span>
+          <h2 style={{ marginTop: "6px" }}>A Clear, Connected Journey</h2>
+          <p>No clutter — just three connected steps from confusion to daily clarity.</p>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+            gap: "28px",
+            alignItems: "start",
+            position: "relative",
+          }}
+        >
+          {nodes.map((n, idx) => (
+            <div
+              key={n.step}
+              onClick={n.action}
+              style={{
+                cursor: "pointer",
+                textAlign: "center",
+                padding: "8px 12px",
+                position: "relative",
+              }}
+            >
+              <div
+                style={{
+                  width: "76px",
+                  height: "76px",
+                  margin: "0 auto 16px",
+                  borderRadius: "50%",
+                  background: "linear-gradient(135deg, #fcf6f2, #f6dba7)",
+                  border: "2px solid #d8a657",
+                  boxShadow: "0 10px 24px rgba(120, 54, 75, 0.12)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "1.9rem",
+                  position: "relative",
+                }}
+              >
+                {n.icon}
+                {idx < nodes.length - 1 && (
+                  <span
+                    className="pw-hide-mobile"
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      right: "-95px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      width: "76px",
+                      height: "2px",
+                      background: "linear-gradient(90deg, #d8a657, rgba(120, 54, 75, 0.35))",
+                    }}
+                  />
+                )}
+              </div>
+              <h3 style={{ margin: "0 0 8px", fontSize: "1.12rem", color: "#4b1d2c" }}>{n.step}</h3>
+              <p style={{ margin: 0, fontSize: "0.92rem", color: "#5c4d52", lineHeight: 1.6, maxWidth: "280px", marginInline: "auto" }}>
+                {n.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function BeforeAfterSection({ onEnterDemo }) {
   return (
-    <section className="section" style={{ paddingTop: "32px", paddingBottom: "32px" }}>
+    <section className="section" style={{ paddingTop: "24px", paddingBottom: "36px" }}>
       <div className="wrap">
-        <div className="head">
-          <h2>From scattered tabs to one clear path</h2>
-          <p>See what changes when your goals, tools, and AI mentor live in one calm workspace.</p>
+        <div className="head" style={{ marginBottom: "28px" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#78364b" }}>
+            The Transformation
+          </span>
+          <h2 style={{ marginTop: "6px" }}>A Shift in Perspective</h2>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "18px" }}>
-          <div className="pw-blend-card" style={{ borderRadius: "20px", padding: "24px" }}>
-            <div style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#78364b", marginBottom: "10px" }}>
-              Before Pathwise
-            </div>
-            <h3 style={{ margin: "0 0 12px", fontSize: "1.18rem", color: "#2b2124" }}>Overwhelmed & Second-Guessing</h3>
-            <ul style={{ margin: 0, paddingLeft: "18px", color: "#55464b", lineHeight: 1.75, fontSize: "0.94rem" }}>
-              <li>Generic advice scattered across dozens of videos</li>
-              <li>No structured roadmap or weekly accountability</li>
-              <li>Overthinking decisions alone late at night</li>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "32px",
+            borderTop: "1px solid rgba(120, 54, 75, 0.16)",
+            borderBottom: "1px solid rgba(120, 54, 75, 0.16)",
+            padding: "28px 0",
+          }}
+        >
+          <div style={{ paddingRight: "16px" }}>
+            <h3 style={{ margin: "0 0 14px", fontSize: "1.2rem", color: "#66585c" }}>Before Pathwise</h3>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "12px", color: "#5c4d52", fontSize: "0.95rem", lineHeight: 1.6 }}>
+              <li><span style={{ color: "#9c3d52", fontWeight: 700, marginRight: "8px" }}>✕</span> Feeling overwhelmed by scattered advice and unclear choices</li>
+              <li><span style={{ color: "#9c3d52", fontWeight: 700, marginRight: "8px" }}>✕</span> No structured weekly roadmap or accountability</li>
+              <li><span style={{ color: "#9c3d52", fontWeight: 700, marginRight: "8px" }}>✕</span> Overthinking big career or business decisions alone</li>
             </ul>
           </div>
-          <div className="pw-blend-card" style={{ borderRadius: "20px", padding: "24px" }}>
-            <div style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#8a5a14", marginBottom: "10px" }}>
-              After Pathwise
-            </div>
-            <h3 style={{ margin: "0 0 12px", fontSize: "1.18rem", color: "#2b2124" }}>Calm, Actionable Momentum</h3>
-            <ul style={{ margin: 0, paddingLeft: "18px", color: "#4b1d2c", lineHeight: 1.75, fontSize: "0.94rem" }}>
-              <li>1-on-1 voice & text guidance with Ava or Ethan anytime</li>
-              <li>11 interactive Career, Business & Habit calculators</li>
-              <li>Live milestone checklist, XP streaks & PDF export</li>
+
+          <div style={{ borderLeft: "1.5px solid rgba(216, 166, 87, 0.55)", paddingLeft: "24px" }}>
+            <h3 style={{ margin: "0 0 14px", fontSize: "1.2rem", color: "#78364b" }}>With Pathwise</h3>
+            <ul style={{ listStyle: "none", margin: "0 0 18px", padding: 0, display: "flex", flexDirection: "column", gap: "12px", color: "#2b2124", fontSize: "0.95rem", lineHeight: 1.6 }}>
+              <li><span style={{ color: "#8a5a14", fontWeight: 700, marginRight: "8px" }}>✓</span> Personalized pathways designed around your exact situation</li>
+              <li><span style={{ color: "#8a5a14", fontWeight: 700, marginRight: "8px" }}>✓</span> Direct 1-on-1 sessions with Ava, Ethan & 11 interactive tools</li>
+              <li><span style={{ color: "#8a5a14", fontWeight: 700, marginRight: "8px" }}>✓</span> Clear confidence with a living, trackable roadmap</li>
             </ul>
-            <button
-              type="button"
-              onClick={() => onEnterDemo("career")}
-              className="btn solid small"
-              style={{ marginTop: "14px" }}
-            >
+            <button type="button" onClick={() => onEnterDemo("career")} className="btn solid small">
               Experience It Free →
             </button>
           </div>
@@ -6735,106 +6869,136 @@ function BeforeAfterSection({ onEnterDemo }) {
   );
 }
 
-function TestimonialsAndFaqSection({ onOpenPage }) {
+function ReviewsPage({ onBackHome, onEnterDemo }) {
   const [filter, setFilter] = useState("All");
-  const [openFaq, setOpenFaq] = useState(0);
   const filteredStories = filter === "All" ? HOME_TESTIMONIALS : HOME_TESTIMONIALS.filter((t) => t.group === filter);
 
   return (
-    <section className="section" style={{ paddingTop: "24px" }}>
+    <main style={{ paddingTop: "96px", paddingBottom: "64px", minHeight: "100vh", background: "#fbf5f6" }}>
       <div className="wrap">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "28px", alignItems: "start" }}>
-          {/* Filterable Stories */}
+        <button
+          type="button"
+          onClick={onBackHome}
+          style={{ background: "none", border: "none", color: "#78364b", fontWeight: 700, fontSize: "0.9rem", cursor: "pointer", marginBottom: "18px" }}
+        >
+          ← Back to Home
+        </button>
+
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "14px", marginBottom: "26px" }}>
           <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "16px" }}>
-              <h2 style={{ margin: 0, fontSize: "1.5rem" }}>Real Growth Stories</h2>
-              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                {["All", "Students", "Founders", "Self-Growth"].map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setFilter(tab)}
-                    style={{
-                      padding: "5px 11px",
-                      borderRadius: "999px",
-                      border: "1px solid rgba(120, 54, 75, 0.22)",
-                      background: filter === tab ? "#78364b" : "#fff",
-                      color: filter === tab ? "#fff" : "#78364b",
-                      fontSize: "0.78rem",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-              {filteredStories.map((t) => (
-                <div key={t.id} className="pw-blend-card" style={{ borderRadius: "16px", padding: "16px 18px" }}>
-                  <p style={{ margin: "0 0 10px", fontSize: "0.92rem", color: "#3d2f34", lineHeight: 1.6 }}>"{t.quote}"</p>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem" }}>
-                    <strong style={{ color: "#78364b" }}>{t.name} • {t.role}</strong>
-                    <span style={{ background: "#f6eaed", color: "#78364b", padding: "2px 8px", borderRadius: "999px", fontWeight: 600 }}>{t.group}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <span style={{ background: "#f6dba7", color: "#4b1d2c", padding: "4px 12px", borderRadius: "999px", fontSize: "0.76rem", fontWeight: 700 }}>
+              Community Stories
+            </span>
+            <h1 style={{ margin: "10px 0 6px", fontSize: "2.1rem", color: "#4b1d2c" }}>Student & Founder Reviews</h1>
+            <p style={{ margin: 0, color: "#5c4d52" }}>See how learners, founders, and professionals use Ava, Ethan, and Pathwise tools.</p>
           </div>
 
-          {/* Interactive FAQ Accordion */}
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-              <h2 style={{ margin: 0, fontSize: "1.5rem" }}>Quick Answers</h2>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            {["All", "Students", "Founders", "Self-Growth"].map((tab) => (
               <button
+                key={tab}
                 type="button"
-                onClick={() => onOpenPage("plans")}
-                style={{ background: "none", border: "none", color: "#78364b", fontWeight: 700, fontSize: "0.84rem", cursor: "pointer" }}
+                onClick={() => setFilter(tab)}
+                style={{
+                  padding: "7px 14px",
+                  borderRadius: "999px",
+                  border: "1px solid rgba(120, 54, 75, 0.22)",
+                  background: filter === tab ? "#78364b" : "#fff",
+                  color: filter === tab ? "#fff" : "#78364b",
+                  fontSize: "0.82rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
               >
-                Plans & All FAQs →
+                {tab}
               </button>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              {HOME_FAQS.map((item, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div key={item.q} className="pw-blend-card" style={{ borderRadius: "14px", overflow: "hidden" }}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                      style={{
-                        width: "100%",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: "12px",
-                        padding: "14px 16px",
-                        background: "transparent",
-                        border: "none",
-                        textAlign: "left",
-                        fontWeight: 600,
-                        fontSize: "0.92rem",
-                        color: "#2b2124",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <span>{item.q}</span>
-                      <span style={{ color: "#78364b", fontWeight: 700, fontSize: "1.1rem" }}>{isOpen ? "−" : "+"}</span>
-                    </button>
-                    {isOpen && (
-                      <div style={{ padding: "0 16px 14px", fontSize: "0.88rem", color: "#5c4d52", lineHeight: 1.6 }}>
-                        {item.a}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            ))}
           </div>
         </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "18px", marginBottom: "32px" }}>
+          {filteredStories.map((t) => (
+            <div key={t.id} className="pw-blend-card" style={{ borderRadius: "20px", padding: "22px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "14px" }}>
+              <p style={{ margin: 0, fontSize: "0.96rem", color: "#3d2f34", lineHeight: 1.65 }}>"{t.quote}"</p>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.82rem" }}>
+                <strong style={{ color: "#78364b" }}>{t.name} • {t.role}</strong>
+                <span style={{ background: "#fff", color: "#78364b", padding: "3px 10px", borderRadius: "999px", fontWeight: 700 }}>{t.group}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <button type="button" className="btn solid" onClick={() => onEnterDemo("career")}>
+          Try Your Own Session Free →
+        </button>
       </div>
-    </section>
+    </main>
+  );
+}
+
+function FaqsPage({ onBackHome, onOpenPage }) {
+  const [openFaq, setOpenFaq] = useState(0);
+  return (
+    <main style={{ paddingTop: "96px", paddingBottom: "64px", minHeight: "100vh", background: "#fbf5f6" }}>
+      <div className="wrap" style={{ maxWidth: "820px" }}>
+        <button
+          type="button"
+          onClick={onBackHome}
+          style={{ background: "none", border: "none", color: "#78364b", fontWeight: 700, fontSize: "0.9rem", cursor: "pointer", marginBottom: "18px" }}
+        >
+          ← Back to Home
+        </button>
+
+        <div style={{ marginBottom: "26px" }}>
+          <span style={{ background: "#f6dba7", color: "#4b1d2c", padding: "4px 12px", borderRadius: "999px", fontSize: "0.76rem", fontWeight: 700 }}>
+            Help Center
+          </span>
+          <h1 style={{ margin: "10px 0 8px", fontSize: "2.1rem", color: "#4b1d2c" }}>Frequently Asked Questions</h1>
+          <p style={{ margin: 0, color: "#5c4d52" }}>Everything you need to know about Ava, Ethan, privacy, and your counseling workspace.</p>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "28px" }}>
+          {HOME_FAQS.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div key={item.q} className="pw-blend-card" style={{ borderRadius: "16px", overflow: "hidden" }}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "12px",
+                    padding: "16px 20px",
+                    background: "transparent",
+                    border: "none",
+                    textAlign: "left",
+                    fontWeight: 700,
+                    fontSize: "0.96rem",
+                    color: "#2b2124",
+                    cursor: "pointer",
+                  }}
+                >
+                  <span>{item.q}</span>
+                  <span style={{ color: "#78364b", fontWeight: 700, fontSize: "1.2rem" }}>{isOpen ? "−" : "+"}</span>
+                </button>
+                {isOpen && (
+                  <div style={{ padding: "0 20px 16px", fontSize: "0.92rem", color: "#4d3f44", lineHeight: 1.65 }}>
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <button type="button" className="btn outline" onClick={() => onOpenPage("plans")}>
+          View Free & Pro Plans →
+        </button>
+      </div>
+    </main>
   );
 }
 
@@ -7717,6 +7881,16 @@ export default function App() {
           />
           <Footer onNavigateHome={navigateHomeSection} onOpenPage={openPage} />
         </>
+      ) : view === "reviews" ? (
+        <>
+          <ReviewsPage onBackHome={() => navigateHomeSection("home")} onEnterDemo={enterDemoMode} />
+          <Footer onNavigateHome={navigateHomeSection} onOpenPage={openPage} />
+        </>
+      ) : view === "faqs" ? (
+        <>
+          <FaqsPage onBackHome={() => navigateHomeSection("home")} onOpenPage={openPage} />
+          <Footer onNavigateHome={navigateHomeSection} onOpenPage={openPage} />
+        </>
       ) : view === "plans" ? (
         <>
           <PlansFaqPage
@@ -7742,10 +7916,9 @@ export default function App() {
               onOpenChat={openChatWithCategory}
               onOpenServiceDetail={(trackId) => openPage("service-detail", trackId)}
             />
+            <JourneyDiagramSection onOpenPage={openPage} onEnterDemo={enterDemoMode} />
             <About onOpenAboutPage={() => openPage("about")} />
-            <HowItWorks />
             <BeforeAfterSection onEnterDemo={enterDemoMode} />
-            <TestimonialsAndFaqSection onOpenPage={openPage} />
             <Why onOpenPage={openPage} />
           </main>
           <Footer onNavigateHome={navigateHomeSection} onOpenPage={openPage} />
