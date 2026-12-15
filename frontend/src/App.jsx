@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import "./App.css";
 
-const API_URL = (import.meta as any).env?.VITE_API_URL || "http://127.0.0.1:8000";
-const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+const API_URL = import.meta.env?.VITE_API_URL || "http://127.0.0.1:8000";
+const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
-const getLevelFromXp = (xp: number) => {
+const getLevelFromXp = (xp) => {
   if (xp >= 500) return "Pathwise Master";
   if (xp >= 200) return "Growth Builder";
   return "Explorer";
@@ -13,22 +13,7 @@ const getLevelFromXp = (xp: number) => {
 /* ============================================================================
    1. 3-QUESTION ONBOARDING MODAL (SAVES TO localStorage: pathwise_user_needs)
    ============================================================================ */
-interface UserNeeds {
-  primaryGoal: string;
-  currentStage: string;
-  biggestChallenge: string;
-  completedAt: string;
-}
-
-function OnboardingModal({
-  open,
-  onComplete,
-  onClose,
-}: {
-  open: boolean;
-  onComplete: (needs: UserNeeds) => void;
-  onClose: () => void;
-}) {
+function OnboardingModal({ open, onComplete, onClose }) {
   const [step, setStep] = useState(1);
   const [primaryGoal, setPrimaryGoal] = useState("");
   const [currentStage, setCurrentStage] = useState("");
@@ -43,7 +28,7 @@ function OnboardingModal({
   if (!open) return null;
 
   const handleFinish = () => {
-    const needsData: UserNeeds = {
+    const needsData = {
       primaryGoal,
       currentStage,
       biggestChallenge,
@@ -385,7 +370,7 @@ const CAREER_TOOLS = [
       { key: "subjects", label: "Favorite Subjects or Activities", placeholder: "e.g., Coding, Maths, Design, Writing, Biology..." },
       { key: "workStyle", label: "Preferred Work Style", type: "select", options: ["Analytical & Problem Solving", "Creative & Visual", "People, Leadership & Management", "Hands-On Research & Building"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Run a Career Clarity Assessment for me. Stage: ${d.stage || "Student"}. Favorite subjects/activities: ${d.subjects || "General"}. Work style: ${d.workStyle || "Analytical"}. Recommend my top 3 matching career paths, required core skills, and an immediate 30-day exploration step.`,
   },
   {
@@ -456,7 +441,7 @@ const CAREER_TOOLS = [
       { key: "timeline", label: "Target Timeline", type: "select", options: ["3 Months Intensive", "6 Months Balanced", "1 Year Comprehensive"] },
       { key: "currentLevel", label: "Current Skill Level", type: "select", options: ["Complete Beginner", "Know Basics", "Built Small Projects"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Build a structured Career Roadmap for becoming a ${d.targetRole || "Software Engineer"} within ${d.timeline || "6 Months"}. Current level: ${d.currentLevel || "Beginner"}. Break it into clear monthly phases, portfolio projects, and weekly study hours.`,
   },
   {
@@ -471,7 +456,7 @@ const CAREER_TOOLS = [
       { key: "knownSkills", label: "Skills You Already Have", placeholder: "e.g., Python, HTML/CSS, Excel, Public Speaking..." },
       { key: "hours", label: "Weekly Study Hours Available", type: "select", options: ["5–8 hrs/week", "10–15 hrs/week", "20+ hrs/week"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Perform a Skill Gap Analysis for ${d.goalRole || "my target role"}. Skills I already have: ${d.knownSkills || "basic fundamentals"}. Available time: ${d.hours || "10 hrs/week"}. Identify my top 4 missing industry skills ranked by priority and the fastest way to close each gap.`,
   },
   {
@@ -486,7 +471,7 @@ const CAREER_TOOLS = [
       { key: "rawBullets", label: "Your Current Experience / Project Notes", placeholder: "Paste rough resume points or describe a project you built..." },
       { key: "focus", label: "Optimization Goal", type: "select", options: ["ATS Resume Bullet Points", "LinkedIn Headline & About Summary", "Both Resume & LinkedIn"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Optimize my profile for ${d.role || "an internship"} (${d.focus || "Both Resume & LinkedIn"}). Here are my raw project/experience notes: "${d.rawBullets || "Built a full-stack web app"}". Rewrite them using strong action verbs and measurable impact.`,
   },
 ];
@@ -504,7 +489,7 @@ const BUSINESS_TOOLS = [
       { key: "audience", label: "Target Customer", placeholder: "e.g., College students, local cafes, D2C brands..." },
       { key: "model", label: "Revenue Model", type: "select", options: ["Monthly Subscription (SaaS)", "One-Time Purchase / E-Commerce", "Service / Agency Retainer", "Marketplace Commission"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Validate this startup idea rigorously: "${d.idea || "New online platform"}". Target customer: ${d.audience || "Early adopters"}. Revenue model: ${d.model || "Subscription"}. Score its demand viability, highlight the 2 biggest risks, and give a 48-hour no-code validation test.`,
   },
   {
@@ -519,7 +504,7 @@ const BUSINESS_TOOLS = [
       { key: "advantage", label: "Your Unfair Advantage / Edge", placeholder: "e.g., 30% cheaper local supplier network, faster delivery..." },
       { key: "budget", label: "Starting Capital", type: "select", options: ["Bootstrapped (₹0–₹25,000)", "Micro-Seed (₹25,000–₹2 Lakhs)", "Funded (₹2 Lakhs+)"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Create a 1-Page Lean Business Canvas for "${d.venture || "my startup"}". Unfair advantage: ${d.advantage || "direct customer access"}. Budget: ${d.budget || "Bootstrapped"}. Cover Problem, Solution, Unique Value Proposition, Customer Segments, Channels, and Key Metrics concisely.`,
   },
   {
@@ -534,7 +519,7 @@ const BUSINESS_TOOLS = [
       { key: "cost", label: "Estimated Cost per Unit / Delivery", placeholder: "e.g., ₹350" },
       { key: "goal", label: "Monthly Profit Target", placeholder: "e.g., ₹50,000/month" },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Design a Pricing & Break-Even Plan for "${d.offer || "my product"}". Unit/delivery cost: ${d.cost || "low"}. Monthly profit goal: ${d.goal || "₹50,000/month"}. Suggest 3 pricing tiers (Starter, Core, Premium), calculate gross margin, and show exact sales volume needed to hit the goal.`,
   },
 ];
@@ -552,7 +537,7 @@ const SELF_DEV_TOOLS = [
       { key: "blocker", label: "Biggest Distraction / Blocker", type: "select", options: ["Phone & Social Media Scrolling", "Procrastination & Overthinking", "Low Energy After Classes/Work", "Inconsistent Schedule"] },
       { key: "window", label: "Best Energy Window", type: "select", options: ["Early Morning", "Afternoon", "Late Evening / Night"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Act as my Habit Architect. Goal: "${d.goal || "Daily deep focus"}". Main blocker: ${d.blocker || "Procrastination"}. Peak energy window: ${d.window || "Morning"}. Give me a realistic 7-day habit stacking schedule and a 2-minute anti-procrastination trigger.`,
   },
   {
@@ -566,7 +551,7 @@ const SELF_DEV_TOOLS = [
       { key: "situation", label: "What is stressing you out right now?", placeholder: "e.g., Upcoming semester exams, startup launch fear, public speaking..." },
       { key: "intensity", label: "Current Stress Level", type: "select", options: ["Mild Overwhelm", "Moderate Pressure", "High Anxiety / Stuck"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Help me do a calm Cognitive Stress Reset. Current situation: "${d.situation || "Exam and workload pressure"}". Intensity: ${d.intensity || "Moderate"}. Separate what is inside my control vs outside my control, and give me 3 immediate grounding actions for today.`,
   },
   {
@@ -581,7 +566,7 @@ const SELF_DEV_TOOLS = [
       { key: "optionB", label: "Option B", placeholder: "e.g., Pursue Master's degree / build startup" },
       { key: "priority", label: "Top Priority Right Now", type: "select", options: ["Long-Term Learning & Growth", "Financial Stability", "Speed & Momentum", "Work-Life Balance"] },
     ],
-    buildPrompt: (d: Record<string, string>) =>
+    buildPrompt: (d) =>
       `Run a Decision Clarity Matrix comparing Option A ("${d.optionA || "Option A"}") vs Option B ("${d.optionB || "Option B"}"). My #1 priority is ${d.priority || "Long-Term Growth"}. Compare both on 1-year upside, downside risk, and give a clear recommendation.`,
   },
 ];
@@ -597,9 +582,9 @@ function CommandPaletteModal({
   onEnterDemo,
   onToggleTheme,
   theme,
-}: any) {
+}) {
   const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     if (open) {
@@ -721,7 +706,7 @@ function CommandPaletteModal({
   );
 }
 
-const ICONS: Record<string, string> = {
+const ICONS = {
   cap: "M2 9l10-5 10 5-10 5-10-5z M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5",
   chart: "M3 3v18h18 M7 15l4-4 3 3 5-6",
   leaf: "M5 19c0-9 5-14 14-14 0 9-5 14-14 14z M5 19l8-8",
@@ -730,16 +715,16 @@ const ICONS: Record<string, string> = {
   spark: "M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3",
   users: "M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1 M10 11a3 3 0 100-6 3 3 0 000 6z M20 20v-1a3 3 0 00-2-3",
 };
-const Icon = ({ name }: { name: string }) => (
+const Icon = ({ name }) => (
   <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
     <path d={ICONS[name]} />
   </svg>
 );
 
-function SmartScrollArea({ children, scrollRef, style, pillColor = "rgba(120, 54, 75, 0.38)" }: any) {
-  const internalRef = useRef<HTMLDivElement>(null);
+function SmartScrollArea({ children, scrollRef, style, pillColor = "rgba(120, 54, 75, 0.38)" }) {
+  const internalRef = useRef(null);
   const elRef = scrollRef || internalRef;
-  const hideTimerRef = useRef<any>(null);
+  const hideTimerRef = useRef(null);
   const [pill, setPill] = useState({ visible: false, topPct: 0, heightPct: 18 });
 
   const handleScroll = () => {
@@ -799,7 +784,7 @@ function SmartScrollArea({ children, scrollRef, style, pillColor = "rgba(120, 54
   );
 }
 
-function FormattedMessage({ text }: { text: string }) {
+function FormattedMessage({ text }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
       {text.split("\n").map((line, i) => {
@@ -830,12 +815,6 @@ function AvatarCharacterSvg({
   mouthOpen = 0,
   isThinking = false,
   isSpeaking = false,
-}: {
-  gender?: string;
-  blink?: boolean;
-  mouthOpen?: number;
-  isThinking?: boolean;
-  isSpeaking?: boolean;
 }) {
   const isMale = gender === "male";
   const uid = isMale ? "male" : "female";
@@ -987,11 +966,6 @@ function LiveAvatarMentorVisual({
   isSpeaking,
   isListening,
   isThinking,
-}: {
-  gender?: string;
-  isSpeaking: boolean;
-  isListening: boolean;
-  isThinking: boolean;
 }) {
   const [blink, setBlink] = useState(false);
   const [mouthOpen, setMouthOpen] = useState(0);
@@ -1077,10 +1051,10 @@ function LiveAvatarMentorVisual({
   );
 }
 
-function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardXp }: any) {
-  const [formValues, setFormValues] = useState<Record<string, string>>({});
+function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardXp }) {
+  const [formValues, setFormValues] = useState({});
   const [quizIndex, setQuizIndex] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
 
   useEffect(() => {
@@ -1098,7 +1072,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
 
   const calculateScore = () => {
     let correct = 0;
-    questions.forEach((q: any, idx: number) => {
+    questions.forEach((q, idx) => {
       if (selectedAnswers[idx] === q.answerIndex) correct += 1;
     });
     return correct;
@@ -1211,7 +1185,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
                     </div>
 
                     <div style={{ maxHeight: "200px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px", marginBottom: "16px" }}>
-                      {questions.map((q: any, idx: number) => {
+                      {questions.map((q, idx) => {
                         const isRight = selectedAnswers[idx] === q.answerIndex;
                         return (
                           <div
@@ -1297,7 +1271,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
               </p>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "9px", marginBottom: "20px" }}>
-                {currentQ.options.map((opt: string, idx: number) => {
+                {currentQ.options.map((opt, idx) => {
                   const chosen = selectedAnswers[quizIndex] === idx;
                   return (
                     <button
@@ -1393,7 +1367,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
             }}
             style={{ display: "flex", flexDirection: "column", gap: "13px" }}
           >
-            {tool.fields.map((f: any) => (
+            {tool.fields.map((f) => (
               <div key={f.key}>
                 <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "#4b1d2c", marginBottom: "5px" }}>
                   {f.label}
@@ -1412,7 +1386,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
                       color: "#2b2124",
                     }}
                   >
-                    {f.options.map((opt: string) => (
+                    {f.options.map((opt) => (
                       <option key={opt} value={opt}>
                         {opt}
                       </option>
@@ -1481,7 +1455,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
    4. MAIN PATHWISE APPLICATION
    ============================================================================ */
 export default function App() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => {
     try {
       return localStorage.getItem("pathwise_token") || "";
@@ -1492,7 +1466,7 @@ export default function App() {
   const [isDemoMode, setIsDemoMode] = useState(false);
 
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [userNeeds, setUserNeeds] = useState<UserNeeds | null>(() => {
+  const [userNeeds, setUserNeeds] = useState(() => {
     try {
       const saved = localStorage.getItem("pathwise_user_needs");
       return saved ? JSON.parse(saved) : null;
@@ -1501,7 +1475,7 @@ export default function App() {
     }
   });
 
-  const [authTab, setAuthTab] = useState<"login" | "signup">("login");
+  const [authTab, setAuthTab] = useState("login");
   const [authName, setAuthName] = useState("");
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -1509,34 +1483,34 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(false);
 
   const [stats, setStats] = useState({ total_sessions: 0, total_messages: 0, xp: 0, level: "Explorer", streak: 1 });
-  const [history, setHistory] = useState<any[]>([]);
-  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [history, setHistory] = useState([]);
+  const [activeSessionId, setActiveSessionId] = useState(null);
 
   const [category, setCategory] = useState("career");
-  const [chatMode, setChatMode] = useState<"text" | "avatar">("text");
-  const [avatarGender, setAvatarGender] = useState<"female" | "male">("female");
-  const [messages, setMessages] = useState<Array<{ role: string; text: string }>>([]);
+  const [chatMode, setChatMode] = useState("text");
+  const [avatarGender, setAvatarGender] = useState("female");
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [chatError, setChatError] = useState("");
 
-  const [activeTool, setActiveTool] = useState<any>(null);
+  const [activeTool, setActiveTool] = useState(null);
 
   const [navMenuOpen, setNavMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState("light");
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [activePage, setActivePage] = useState<"home" | "workspace" | "tools" | "mentors" | "guide">("home");
+  const [activePage, setActivePage] = useState("home");
 
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState("");
-  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [availableVoices, setAvailableVoices] = useState([]);
 
-  const recognitionRef = useRef<any>(null);
-  const chatMessagesContainerRef = useRef<HTMLDivElement>(null);
-  const workspaceCardRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef(null);
+  const chatMessagesContainerRef = useRef(null);
+  const workspaceCardRef = useRef(null);
   const activeToolCategoryRef = useRef("career");
-  const sendMessageRef = useRef<any>(null);
+  const sendMessageRef = useRef(null);
   const hasRestoredSessionRef = useRef(false);
 
   const activeCategory = CATEGORIES.find((c) => c.id === category) || CATEGORIES[0];
@@ -1563,7 +1537,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
@@ -1658,20 +1632,20 @@ export default function App() {
     setIsListening(false);
   };
 
-  const handleModeSwitch = (nextMode: "text" | "avatar") => {
+  const handleModeSwitch = (nextMode) => {
     stopSpeech();
     stopListening();
     setVoiceStatus("");
     setChatMode(nextMode);
   };
 
-  const handleGenderSwitch = (nextGender: "female" | "male") => {
+  const handleGenderSwitch = (nextGender) => {
     stopSpeech();
     setAvatarGender(nextGender);
     setVoiceStatus(`Switched avatar to ${nextGender === "male" ? "Ethan" : "Ava"}`);
   };
 
-  const speakAvatarReply = (rawText: string) => {
+  const speakAvatarReply = (rawText) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
 
@@ -1714,7 +1688,7 @@ export default function App() {
   };
 
   const startVoiceInput = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setVoiceStatus("Voice microphone requires Chrome or Edge browser.");
       return;
@@ -1741,7 +1715,7 @@ export default function App() {
         setVoiceStatus(`${mentorName} is listening... speak clearly`);
       };
 
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
         let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
@@ -1754,7 +1728,7 @@ export default function App() {
         setInput((finalTranscript + interim).trim());
       };
 
-      recognition.onerror = (e: any) => {
+      recognition.onerror = (e) => {
         setIsListening(false);
         setVoiceStatus(e.error === "not-allowed" ? "Microphone permission blocked." : "Could not hear clearly. Try again.");
       };
@@ -1779,7 +1753,7 @@ export default function App() {
     }
   };
 
-  const loadUserData = async (authToken: string) => {
+  const loadUserData = async (authToken) => {
     try {
       const headers = { Authorization: `Bearer ${authToken}` };
       const [meRes, histRes, statsRes] = await Promise.all([
@@ -1807,7 +1781,7 @@ export default function App() {
     }
   };
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
+  const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError("");
     setAuthLoading(true);
@@ -1838,14 +1812,14 @@ export default function App() {
         setActivePage("workspace");
         setTimeout(() => go("workspace"), 120);
       }
-    } catch (err: any) {
+    } catch (err) {
       setAuthError(err.message);
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const handleOnboardingComplete = (needsData: UserNeeds) => {
+  const handleOnboardingComplete = (needsData) => {
     setUserNeeds(needsData);
     setShowOnboarding(false);
 
@@ -1905,7 +1879,7 @@ export default function App() {
     setChatError("");
   };
 
-  const openChatWithCategory = (catId: string, mode: "text" | "avatar" = "text", preferredGender: "female" | "male" | null = null) => {
+  const openChatWithCategory = (catId, mode = "text", preferredGender = null) => {
     stopSpeech();
     stopListening();
     setCategory(catId);
@@ -1921,12 +1895,12 @@ export default function App() {
     }, 100);
   };
 
-  const openTool = (catId: string, toolObj: any) => {
+  const openTool = (catId, toolObj) => {
     activeToolCategoryRef.current = catId;
     setActiveTool(toolObj);
   };
 
-  const jumpToTool = (catId: string, toolObj: any) => {
+  const jumpToTool = (catId, toolObj) => {
     if (!user) {
       enterDemoMode(catId);
     }
@@ -1936,14 +1910,14 @@ export default function App() {
     }, 120);
   };
 
-  const awardXp = (points: number) => {
+  const awardXp = (points) => {
     setStats((prev) => {
       const nextXp = (prev.xp || 0) + points;
       return { ...prev, xp: nextXp, level: getLevelFromXp(nextXp) };
     });
   };
 
-  const sendMessage = async (overrideText?: string, fromVoice = false, overrideCategory: string | null = null) => {
+  const sendMessage = async (overrideText, fromVoice = false, overrideCategory = null) => {
     const trimmed = (typeof overrideText === "string" ? overrideText : input).trim();
     if (!trimmed || sending) return;
 
@@ -2021,7 +1995,7 @@ export default function App() {
           total_messages: s.total_messages ?? prev.total_messages,
         }));
       }
-    } catch (err: any) {
+    } catch (err) {
       setChatError(err.message);
       setVoiceStatus("");
     } finally {
@@ -2031,7 +2005,7 @@ export default function App() {
 
   sendMessageRef.current = sendMessage;
 
-  const loadPastSession = (sess: any) => {
+  const loadPastSession = (sess) => {
     stopSpeech();
     stopListening();
     setActiveSessionId(sess.id);
@@ -2046,7 +2020,7 @@ export default function App() {
     } catch {}
   };
 
-  const deleteSession = async (e: React.MouseEvent, sessId: string) => {
+  const deleteSession = async (e, sessId) => {
     e.stopPropagation();
     try {
       const res = await fetch(`${API_URL}/api/sessions/${sessId}`, {
@@ -2072,7 +2046,7 @@ export default function App() {
     } catch {}
   };
 
-  const openPage = (pageId: "home" | "workspace" | "tools" | "mentors" | "guide") => {
+  const openPage = (pageId) => {
     setActivePage(pageId);
     setNavMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2146,7 +2120,7 @@ export default function App() {
                 <button
                   key={nav.id}
                   type="button"
-                  onClick={() => openPage(nav.id as any)}
+                  onClick={() => openPage(nav.id)}
                   style={{
                     background: "none",
                     border: "none",
@@ -2290,7 +2264,7 @@ export default function App() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => openPage(item.id as any)}
+                      onClick={() => openPage(item.id)}
                       style={{
                         textAlign: "left",
                         padding: "12px 14px",
@@ -2969,13 +2943,13 @@ export default function App() {
                 <div className="grid-2">
                   {[
                     {
-                      gender: "female" as const,
+                      gender: "female",
                       name: "Ava",
                       role: "Academic, Career & Mindset Counselor",
                       desc: "Warm, structured guidance for stream selection after 10th/12th, exam stress resets, and weekly study accountability.",
                     },
                     {
-                      gender: "male" as const,
+                      gender: "male",
                       name: "Ethan",
                       role: "Startup Strategy & Technical Career Mentor",
                       desc: "Direct, analytical feedback on startup validation, pricing models, coding roadmaps, and interview readiness.",
@@ -3077,7 +3051,7 @@ export default function App() {
           categoryId={activeToolCategoryRef.current}
           onClose={() => setActiveTool(null)}
           onAwardXp={awardXp}
-          onRunAiPrompt={(catId: string, prompt: string) => {
+          onRunAiPrompt={(catId, prompt) => {
             if (!user) enterDemoMode(catId);
             setActivePage("workspace");
             setTimeout(() => sendMessage(prompt, false, catId), 120);
@@ -3087,7 +3061,7 @@ export default function App() {
         <CommandPaletteModal
           open={paletteOpen}
           onClose={() => setPaletteOpen(false)}
-          onJumpCategory={(cat: string, mode: "text" | "avatar", gender?: "female" | "male") => {
+          onJumpCategory={(cat, mode, gender) => {
             if (!user) enterDemoMode(cat);
             else openChatWithCategory(cat, mode, gender || null);
           }}
