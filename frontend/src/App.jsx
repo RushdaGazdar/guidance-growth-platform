@@ -2,15 +2,280 @@ import React, { useState, useEffect, useRef } from "react";
 import "./App.css";
 
 const API_URL = import.meta.env?.VITE_API_URL || "http://127.0.0.1:8000";
-const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
+const go = (id) => {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 const getLevelFromXp = (xp) => {
-  if (xp >= 500) return "Pathwise Master";
-  if (xp >= 200) return "Growth Builder";
+  if (xp >= 600) return "Pathwise Master";
+  if (xp >= 250) return "Growth Builder";
+  if (xp >= 100) return "Focused Learner";
   return "Explorer";
 };
 
 /* ============================================================================
+   SELF-CONTAINED THEME & FIT-TO-SCREEN STYLES (WORKS EVEN IF App.css IS MISSING)
+   ============================================================================ */
+const EMBEDDED_STYLES = `
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html, body, #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #fbf6f2;
+    color: #2b1d22;
+    -webkit-font-smoothing: antialiased;
+  }
+  .pw-app-root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #fcf7f3 0%, #f7ede6 100%);
+    color: #2b1d22;
+  }
+  .pw-app-root.pw-dark {
+    background: linear-gradient(180deg, #170b10 0%, #221017 100%);
+    color: #f6ede9;
+  }
+  .pw-container {
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .pw-main-fit {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+  }
+  /* TOPBAR */
+  .pw-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    width: 100%;
+    background: rgba(252, 247, 243, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1.5px solid rgba(120, 54, 75, 0.16);
+  }
+  .pw-dark .pw-topbar {
+    background: rgba(23, 11, 16, 0.92);
+    border-bottom-color: rgba(216, 166, 87, 0.24);
+  }
+  .pw-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 64px;
+  }
+  .pw-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #4b1d2c;
+    font-weight: 800;
+    font-size: 1.2rem;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+  .pw-dark .pw-brand {
+    color: #f6dba7;
+  }
+  .pw-brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4b1d2c 0%, #78364b 100%);
+    color: #f6dba7;
+    border: 1.5px solid #d8a657;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1rem;
+  }
+  .pw-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .pw-nav-links {
+      display: none;
+    }
+  }
+  .pw-nav-link {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 6px 2px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #5c454d;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .pw-nav-link:hover, .pw-nav-link.active {
+    color: #4b1d2c;
+    border-bottom-color: #d8a657;
+  }
+  .pw-dark .pw-nav-link {
+    color: #d2bec4;
+  }
+  .pw-dark .pw-nav-link:hover, .pw-dark .pw-nav-link.active {
+    color: #f6dba7;
+  }
+  /* BUTTONS */
+  .pw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    border: 1.5px solid transparent;
+    text-decoration: none;
+  }
+  .pw-btn-sm {
+    padding: 7px 14px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+  .pw-btn-primary {
+    background: linear-gradient(135deg, #4b1d2c 0%, #78364b 100%);
+    color: #fff8f0;
+    border-color: #d8a657;
+    box-shadow: 0 6px 18px rgba(75, 29, 44, 0.22);
+  }
+  .pw-btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(75, 29, 44, 0.32);
+    background: linear-gradient(135deg, #5d2437 0%, #8b3f57 100%);
+  }
+  .pw-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .pw-btn-outline {
+    background: #ffffff;
+    color: #4b1d2c;
+    border-color: rgba(120, 54, 75, 0.32);
+  }
+  .pw-btn-outline:hover {
+    background: #fdf4f6;
+    border-color: #d8a657;
+    transform: translateY(-1px);
+  }
+  .pw-dark .pw-btn-outline {
+    background: #2b151e;
+    color: #f6dba7;
+    border-color: rgba(216, 166, 87, 0.35);
+  }
+  .pw-btn-gold {
+    background: linear-gradient(135deg, #f6dba7 0%, #e5be73 100%);
+    color: #2b0f19;
+    border-color: #c89446;
+  }
+  .pw-btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(216, 166, 87, 0.35);
+  }
+  /* CARDS, PILLS, INPUTS */
+  .pw-card {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1.5px solid rgba(120, 54, 75, 0.16);
+    box-shadow: 0 10px 30px rgba(43, 14, 24, 0.06);
+    padding: 20px;
+    transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+  }
+  .pw-card-lift:hover {
+    transform: translateY(-4px);
+    border-color: #d8a657;
+    box-shadow: 0 18px 36px rgba(75, 29, 44, 0.14);
+  }
+  .pw-dark .pw-card {
+    background: #24131a;
+    border-color: rgba(216, 166, 87, 0.22);
+    color: #f6ede9;
+  }
+  .pw-eyebrow {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #78364b;
+    background: #f5e6ea;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(120, 54, 75, 0.2);
+  }
+  .pw-dark .pw-eyebrow {
+    background: #361b26;
+    color: #f6dba7;
+    border-color: rgba(216, 166, 87, 0.3);
+  }
+  .pw-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f6eaed;
+    color: #78364b;
+  }
+  .pw-dark .pw-pill {
+    background: #381c27;
+    color: #f6dba7;
+  }
+  .pw-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(120, 54, 75, 0.24);
+    background: #fcf9fa;
+    color: #2b1d22;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .pw-input:focus {
+    border-color: #78364b;
+    background: #ffffff;
+  }
+  .pw-dark .pw-input {
+    background: #1b0d13;
+    color: #f6ede9;
+    border-color: rgba(216, 166, 87, 0.28);
+  }
+  .pw-clean-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .pw-clean-scroll {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  };
+  /* ============================================================================
    1. 3-QUESTION ONBOARDING MODAL FOR NEW USERS (SAVES TO pathwise_user_needs)
    ============================================================================ */
 function OnboardingModal({ open, onComplete, onClose }) {
@@ -44,7 +309,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(38, 12, 22, 0.68)",
+        background: "rgba(38, 12, 22, 0.7)",
         backdropFilter: "blur(6px)",
         zIndex: 10000,
         display: "flex",
@@ -159,15 +424,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
                 type="button"
                 disabled={!primaryGoal}
                 onClick={() => setStep(2)}
-                style={{
-                  background: !primaryGoal ? "rgba(120, 54, 75, 0.4)" : "#78364b",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "12px",
-                  padding: "10px 22px",
-                  fontWeight: 600,
-                  cursor: !primaryGoal ? "not-allowed" : "pointer",
-                }}
+                className="pw-btn pw-btn-primary pw-btn-sm"
               >
                 Next →
               </button>
@@ -217,15 +474,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                style={{
-                  background: "#fff",
-                  border: "1px solid rgba(120, 54, 75, 0.25)",
-                  color: "#78364b",
-                  borderRadius: "12px",
-                  padding: "10px 18px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
+                className="pw-btn pw-btn-outline pw-btn-sm"
               >
                 ← Back
               </button>
@@ -233,15 +482,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
                 type="button"
                 disabled={!currentStage}
                 onClick={() => setStep(3)}
-                style={{
-                  background: !currentStage ? "rgba(120, 54, 75, 0.4)" : "#78364b",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "12px",
-                  padding: "10px 22px",
-                  fontWeight: 600,
-                  cursor: !currentStage ? "not-allowed" : "pointer",
-                }}
+                className="pw-btn pw-btn-primary pw-btn-sm"
               >
                 Next →
               </button>
@@ -291,15 +532,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                style={{
-                  background: "#fff",
-                  border: "1px solid rgba(120, 54, 75, 0.25)",
-                  color: "#78364b",
-                  borderRadius: "12px",
-                  padding: "10px 18px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
+                className="pw-btn pw-btn-outline pw-btn-sm"
               >
                 ← Back
               </button>
@@ -307,15 +540,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
                 type="button"
                 disabled={!biggestChallenge}
                 onClick={handleFinish}
-                style={{
-                  background: !biggestChallenge ? "rgba(120, 54, 75, 0.4)" : "#4b1d2c",
-                  color: "#f6dba7",
-                  border: "1.5px solid #d8a657",
-                  borderRadius: "12px",
-                  padding: "10px 22px",
-                  fontWeight: 700,
-                  cursor: !biggestChallenge ? "not-allowed" : "pointer",
-                }}
+                className="pw-btn pw-btn-gold pw-btn-sm"
               >
                 Open My Workspace ✨
               </button>
@@ -326,8 +551,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
     </div>
   );
 }
-
-/* ============================================================================
+  /* ============================================================================
    2. CATEGORIES & ALL 11 INTERACTIVE TOOLS (INCLUDING APTITUDE & IQ TEST)
    ============================================================================ */
 const CATEGORIES = [
@@ -570,48 +794,220 @@ const SELF_DEV_TOOLS = [
       `Run a Decision Clarity Matrix comparing Option A ("${d.optionA || "Option A"}") vs Option B ("${d.optionB || "Option B"}"). My #1 priority is ${d.priority || "Long-Term Growth"}. Compare both on 1-year upside, downside risk, and give a clear recommendation.`,
   },
 ];
+/* ============================================================================
+   3. CUSTOM SVG ICONS & AI MENTORS (AVA & ETHAN)
+   ============================================================================ */
+function PwIcon({ name, size = 18 }) {
+  const s = { width: size, height: size, flexShrink: 0, display: "inline-block" };
+  switch (name) {
+    case "cap":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={s}>
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+      );
+    case "chart":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={s}>
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+      );
+    case "leaf":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={s}>
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>
+      );
+    case "sparkles":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={s}>
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+        </svg>
+      );
+    case "menu":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={s}>
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      );
+    case "sun":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={s}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      );
+    case "moon":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={s}>
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      );
+    case "send":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={s}>
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      );
+    default:
+      return <span style={{ fontSize: size }}>✦</span>;
+  }
+}
+
+const AI_MENTORS = {
+  ava: {
+    id: "ava",
+    name: "Ava",
+    role: "Career & Academic Strategist",
+    initials: "AV",
+    accent: "#78364b",
+    badge: "Warm & Structured",
+    tagline: "Specializes in post-10th/12th streams, Aptitude & IQ diagnostics, and calm study roadmaps.",
+  },
+  ethan: {
+    id: "ethan",
+    name: "Ethan",
+    role: "Startup & Execution Coach",
+    initials: "ET",
+    accent: "#9e6b21",
+    badge: "Sharp & Practical",
+    tagline: "Specializes in startup validation, pricing margins, customer traction, and decisive habits.",
+  },
+};
+
+function MentorAvatar({ mentorId = "ava", size = 40, speaking = false }) {
+  const m = AI_MENTORS[mentorId] || AI_MENTORS.ava;
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background:
+          mentorId === "ava"
+            ? "linear-gradient(135deg, #4b1d2c 0%, #8b3f57 100%)"
+            : "linear-gradient(135deg, #7c4d12 0%, #c89446 100%)",
+        color: "#fff8f0",
+        border: speaking ? "2.5px solid #d8a657" : "2px solid rgba(216, 166, 87, 0.65)",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontWeight: 800,
+        fontSize: size * 0.36,
+        boxShadow: speaking ? "0 0 0 4px rgba(216, 166, 87, 0.25)" : "0 4px 12px rgba(43, 14, 24, 0.16)",
+        flexShrink: 0,
+        transition: "all 0.25s ease",
+      }}
+    >
+      {m.initials}
+    </div>
+  );
+}
 
 /* ============================================================================
-   3. COMMAND PALETTE, ICONS, SCROLL AREA, AVATAR SVG & TOOL WORKSPACE MODAL
+   4. HEADER & SLIDE-OUT SIDEBAR DRAWER (WITH FAQS, STORIES & PROFILE)
    ============================================================================ */
-function CommandPaletteModal({
-  open,
-  onClose,
-  onJumpCategory,
-  onJumpTool,
-  onEnterDemo,
-  onToggleTheme,
-  theme,
+function HeaderBar({
+  activePage,
+  onNavigate,
+  onOpenDrawer,
+  onOpenOnboarding,
+  darkMode,
+  onToggleDark,
+  xp,
 }) {
-  const [query, setQuery] = useState("");
-  const inputRef = useRef(null);
-
-  useEffect(() => {
-    if (open) {
-      setQuery("");
-      setTimeout(() => inputRef.current?.focus(), 40);
-    }
-  }, [open]);
-
-  if (!open) return null;
-
-  const commands = [
-    { id: "cmd_demo", group: "Quick Actions", title: "Try Live Demo Workspace", subtitle: "Open AI Counselor without signup", action: () => onEnterDemo("career") },
-    { id: "cmd_career", group: "AI Mentors", title: "Student & Career Counseling", subtitle: "1-on-1 Academic & Career Mentor", action: () => onJumpCategory("career", "text") },
-    { id: "cmd_business", group: "AI Mentors", title: "Business & Startup Counseling", subtitle: "Founder Strategy & Growth Mentor", action: () => onJumpCategory("business", "text") },
-    { id: "cmd_self", group: "AI Mentors", title: "Self-Development & Mindset", subtitle: "Habits, Confidence & CBT Reframing", action: () => onJumpCategory("self_dev", "text") },
-    { id: "cmd_avatar_f", group: "Live Avatars", title: "Talk 1-on-1 with Ava", subtitle: "Female Live Voice AI Mentor", action: () => onJumpCategory("career", "avatar", "female") },
-    { id: "cmd_avatar_m", group: "Live Avatars", title: "Talk 1-on-1 with Ethan", subtitle: "Male Live Voice AI Mentor", action: () => onJumpCategory("career", "avatar", "male") },
-    { id: "cmd_theme", group: "Preferences", title: `Switch to ${theme === "dark" ? "Warm Cream" : "Midnight Burgundy"} Mode`, subtitle: "Toggle app color theme", action: onToggleTheme },
-    ...CAREER_TOOLS.map((t) => ({ id: t.id, group: "Student Tools", title: t.shortName, subtitle: t.subtitle, action: () => onJumpTool("career", t) })),
-    ...BUSINESS_TOOLS.map((t) => ({ id: t.id, group: "Business Tools", title: t.shortName, subtitle: t.subtitle, action: () => onJumpTool("business", t) })),
-    ...SELF_DEV_TOOLS.map((t) => ({ id: t.id, group: "Self-Dev Tools", title: t.shortName, subtitle: t.subtitle, action: () => onJumpTool("self_dev", t) })),
+  const navItems = [
+    { id: "home", label: "Home" },
+    { id: "workspace", label: "AI Workspace" },
+    { id: "tools", label: "11 Tools & IQ Test" },
+    { id: "insights", label: "FAQs & Stories" },
   ];
 
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? commands.filter((c) => c.title.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q) || c.group.toLowerCase().includes(q))
-    : commands.slice(0, 9);
+  return (
+    <header className="pw-topbar">
+      <div className="pw-container pw-nav-inner">
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <button
+            type="button"
+            onClick={onOpenDrawer}
+            aria-label="Open menu"
+            className="pw-btn pw-btn-outline pw-btn-sm"
+            style={{ padding: "8px 10px" }}
+          >
+            <PwIcon name="menu" size={18} />
+          </button>
+
+          <button type="button" onClick={() => onNavigate("home")} className="pw-brand">
+            <span className="pw-brand-mark">P</span>
+            <span>Pathwise</span>
+          </button>
+        </div>
+
+        <nav className="pw-nav-links" aria-label="Primary Navigation">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id)}
+              className={`pw-nav-link ${activePage === item.id ? "active" : ""}`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <span className="pw-pill" title="Your Growth XP">
+            {xp} XP • {getLevelFromXp(xp)}
+          </span>
+
+          <button
+            type="button"
+            onClick={onToggleDark}
+            aria-label="Toggle theme"
+            className="pw-btn pw-btn-outline pw-btn-sm"
+            style={{ padding: "8px 10px" }}
+          >
+            <PwIcon name={darkMode ? "sun" : "moon"} size={16} />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenOnboarding}
+            className="pw-btn pw-btn-gold pw-btn-sm"
+          >
+            Personalize ✨
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+  function SideDrawer({
+  open,
+  onClose,
+  activePage,
+  onNavigate,
+  activeMentor,
+  onSelectMentor,
+  userNeeds,
+  onOpenOnboarding,
+  xp,
+}) {
+  if (!open) return null;
+
+  const menuLinks = [
+    { id: "home", label: "Home Overview", desc: "3-step guidance flow & pillars" },
+    { id: "workspace", label: "AI Counseling Workspace", desc: "1-on-1 live chat with Ava & Ethan" },
+    { id: "tools", label: "All 11 Tools & Aptitude IQ Test", desc: "Interactive quiz, roadmaps & calculators" },
+    { id: "insights", label: "FAQs & Student Stories", desc: "Common questions & real user journeys" },
+  ];
 
   return (
     <div
@@ -619,660 +1015,805 @@ function CommandPaletteModal({
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(38, 12, 22, 0.56)",
-        backdropFilter: "blur(6px)",
+        background: "rgba(32, 10, 18, 0.62)",
+        backdropFilter: "blur(4px)",
         zIndex: 9999,
         display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "center",
-        padding: "80px 16px 24px",
+        justifyContent: "flex-start",
       }}
     >
-      <div
+      <aside
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: "100%",
-          maxWidth: "560px",
-          background: "#ffffff",
-          borderRadius: "20px",
-          border: "1.5px solid rgba(120, 54, 75, 0.25)",
-          boxShadow: "0 26px 60px rgba(43, 14, 24, 0.35)",
-          overflow: "hidden",
-          textAlign: "left",
+          width: "320px",
+          maxWidth: "86vw",
+          height: "100%",
+          background: "#fcf7f4",
+          borderRight: "2px solid #d8a657",
+          padding: "22px 20px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          overflowY: "auto",
+          color: "#2b1d22",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "14px 18px", borderBottom: "1px solid #f0e4e7", background: "#fcf8f9" }}>
-          <span style={{ fontSize: "1rem", color: "#78364b" }}>⌘</span>
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools, AI mentors, or actions..."
-            style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontSize: "0.95rem", color: "#2b2124" }}
-          />
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <span className="pw-brand-mark">P</span>
+              <div>
+                <div style={{ fontWeight: 800, color: "#4b1d2c", fontSize: "1.05rem" }}>Pathwise</div>
+                <div style={{ fontSize: "0.72rem", color: "#78364b", fontWeight: 600 }}>Navigation &amp; Mentors</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                width: "32px",
+                height: "32px",
+                borderRadius: "50%",
+                border: "1px solid rgba(120,54,75,0.25)",
+                background: "#fff",
+                color: "#4b1d2c",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              ×
+            </button>
+          </div>
+
+          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#78364b", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "8px" }}>
+            Pages
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "22px" }}>
+            {menuLinks.map((item) => {
+              const active = activePage === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    onNavigate(item.id);
+                    onClose();
+                  }}
+                  style={{
+                    textAlign: "left",
+                    padding: "11px 13px",
+                    borderRadius: "14px",
+                    border: active ? "1.5px solid #d8a657" : "1px solid rgba(120,54,75,0.16)",
+                    background: active ? "#f5e6ea" : "#ffffff",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "#4b1d2c" }}>{item.label}</div>
+                  <div style={{ fontSize: "0.75rem", color: "#6a585e", marginTop: "2px" }}>{item.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#78364b", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "8px" }}>
+            Switch AI Mentor
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "20px" }}>
+            {Object.values(AI_MENTORS).map((m) => {
+              const selected = activeMentor === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectMentor(m.id);
+                    onNavigate("workspace");
+                    onClose();
+                  }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    textAlign: "left",
+                    padding: "10px 12px",
+                    borderRadius: "14px",
+                    border: selected ? "1.5px solid #d8a657" : "1px solid rgba(120,54,75,0.16)",
+                    background: selected ? "#fdf5e6" : "#ffffff",
+                    cursor: "pointer",
+                  }}
+                >
+                  <MentorAvatar mentorId={m.id} size={36} speaking={selected} />
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "#4b1d2c" }}>{m.name}</div>
+                    <div style={{ fontSize: "0.74rem", color: "#6a585e" }}>{m.role}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div style={{ padding: "14px", borderRadius: "16px", background: "#4b1d2c", color: "#fff8f0", border: "1px solid #d8a657" }}>
+          <div style={{ fontSize: "0.74rem", color: "#f6dba7", fontWeight: 700 }}>
+            {userNeeds?.primaryGoal ? `Focus: ${userNeeds.primaryGoal}` : "New User Profile"}
+          </div>
+          <div style={{ fontSize: "0.82rem", marginTop: "4px", opacity: 0.9 }}>
+            Level: <strong>{getLevelFromXp(xp)}</strong> ({xp} XP)
+          </div>
           <button
             type="button"
-            onClick={onClose}
-            style={{ border: "1px solid #e3d3d7", background: "#fff", color: "#78364b", borderRadius: "8px", padding: "3px 8px", fontSize: "0.75rem", fontWeight: 700, cursor: "pointer" }}
+            onClick={() => {
+              onClose();
+              onOpenOnboarding();
+            }}
+            className="pw-btn pw-btn-gold pw-btn-sm"
+            style={{ width: "100%", marginTop: "10px" }}
           >
-            ESC
+            Update My 3-Step Goals
+          </button>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/* ============================================================================
+   5. HOME PAGE VIEW (CLEAN HERO + 3-STEP DIAGRAM + 3 CORE PILLARS)
+   ============================================================================ */
+function HomePage({
+  onNavigate,
+  onSelectCategory,
+  onOpenOnboarding,
+  userNeeds,
+}) {
+  return (
+    <div className="pw-container" style={{ paddingTop: "28px", paddingBottom: "40px" }}>
+      {/* HERO SECTION */}
+      <section
+        style={{
+          textAlign: "center",
+          maxWidth: "820px",
+          margin: "0 auto 32px",
+          padding: "28px 20px",
+          borderRadius: "28px",
+          background: "linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(246,232,223,0.92) 100%)",
+          border: "1.5px solid rgba(216, 166, 87, 0.45)",
+          boxShadow: "0 18px 42px rgba(75, 29, 44, 0.08)",
+        }}
+      >
+        <span className="pw-eyebrow">AI Career, Startup &amp; Mindset Counseling</span>
+
+        <h1
+          style={{
+            margin: "14px 0 12px",
+            fontSize: "clamp(1.95rem, 4vw, 3.05rem)",
+            lineHeight: 1.14,
+            fontWeight: 900,
+            color: "#4b1d2c",
+            letterSpacing: "-0.02em",
+          }}
+        >
+          Turn big decisions into a calm, step-by-step roadmap.
+        </h1>
+
+        <p
+          style={{
+            margin: "0 auto 22px",
+            maxWidth: "660px",
+            fontSize: "1rem",
+            lineHeight: 1.55,
+            color: "#574349",
+          }}
+        >
+          1-on-1 guidance with AI mentors <strong>Ava &amp; Ethan</strong>, an interactive{" "}
+          <strong>Aptitude &amp; IQ Assessment</strong>, and 11 structured planning tools for students and early-stage founders.
+        </p>
+
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "12px" }}>
+          <button
+            type="button"
+            onClick={() => onNavigate("workspace")}
+            className="pw-btn pw-btn-primary"
+          >
+            Open AI Workspace →
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("tools")}
+            className="pw-btn pw-btn-outline"
+          >
+            Explore 11 Tools &amp; IQ Test
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenOnboarding}
+            className="pw-btn pw-btn-gold"
+          >
+            {userNeeds?.primaryGoal ? "Edit My Path ✨" : "Personalize My Path ✨"}
           </button>
         </div>
 
-        <div style={{ maxHeight: "360px", overflowY: "auto", padding: "10px" }}>
-          {filtered.length === 0 ? (
-            <p style={{ padding: "18px", textAlign: "center", color: "#66585c", fontSize: "0.88rem", margin: 0 }}>
-              No matching command found for "{query}".
-            </p>
-          ) : (
-            filtered.map((cmd) => (
-              <button
-                key={cmd.id}
-                type="button"
-                onClick={() => {
-                  cmd.action();
-                  onClose();
-                }}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  padding: "10px 12px",
-                  borderRadius: "12px",
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                  textAlign: "left",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "#fdf4f6")}
-                onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-              >
-                <div>
-                  <div style={{ fontSize: "0.9rem", fontWeight: 600, color: "#2b2124" }}>{cmd.title}</div>
-                  <div style={{ fontSize: "0.76rem", color: "#66585c" }}>{cmd.subtitle}</div>
-                </div>
-                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "#78364b", background: "#f6eaed", padding: "3px 9px", borderRadius: "999px", whiteSpace: "nowrap" }}>
-                  {cmd.group}
-                </span>
-              </button>
-            ))
-          )}
+        {userNeeds?.primaryGoal && (
+          <div
+            style={{
+              marginTop: "16px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "6px 14px",
+              borderRadius: "999px",
+              background: "#f5e6ea",
+              color: "#4b1d2c",
+              fontSize: "0.8rem",
+              fontWeight: 700,
+            }}
+          >
+            <span>Personalized for:</span>
+            <span>{userNeeds.primaryGoal}</span>
+            {userNeeds.currentStage && <span>• {userNeeds.currentStage}</span>}
+          </div>
+        )}
+      </section>
+
+      {/* 3-STEP FLOW DIAGRAM STRIP */}
+      <section
+        style={{
+          background: "linear-gradient(135deg, #3c1522 0%, #5e2437 100%)",
+          color: "#fff8f0",
+          borderRadius: "24px",
+          padding: "24px 24px",
+          marginBottom: "30px",
+          border: "1.5px solid #d8a657",
+        }}
+      >
+        <div style={{ textAlign: "center", marginBottom: "18px" }}>
+          <div style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.08em", color: "#f6dba7", textTransform: "uppercase" }}>
+            How Pathwise Works
+          </div>
+          <h2 style={{ margin: "4px 0 0", fontSize: "1.35rem", fontWeight: 800 }}>
+            From Confusion to Action in 3 Steps
+          </h2>
         </div>
-      </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "16px" }}>
+          {[
+            { num: "01", title: "Take 3-Step Onboarding or IQ Test", desc: "Pinpoint your stream, strengths, or business bottleneck in under 2 minutes." },
+            { num: "02", title: "Consult Ava or Ethan 1-on-1", desc: "Get tailored advice from dedicated Career or Startup AI mentors." },
+            { num: "03", title: "Execute with 11 Focused Tools", desc: "Turn advice into roadmaps, lean canvases, pricing math & habit schedules." },
+          ].map((s) => (
+            <div
+              key={s.num}
+              style={{
+                background: "rgba(255, 255, 255, 0.08)",
+                border: "1px solid rgba(246, 219, 167, 0.28)",
+                borderRadius: "16px",
+                padding: "16px",
+              }}
+            >
+              <div style={{ fontSize: "0.8rem", fontWeight: 900, color: "#f6dba7", marginBottom: "4px" }}>
+                STEP {s.num}
+              </div>
+              <div style={{ fontWeight: 800, fontSize: "1rem", marginBottom: "6px" }}>{s.title}</div>
+              <div style={{ fontSize: "0.83rem", color: "#f0dfe4", lineHeight: 1.45 }}>{s.desc}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+      {/* 3 CORE PILLARS (CLICKABLE CARDS WITH HOVER ANIMATION) */}
+      <section style={{ marginBottom: "30px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", marginBottom: "16px" }}>
+          <div>
+            <span className="pw-eyebrow">Three Counseling Pillars</span>
+            <h2 style={{ margin: "6px 0 0", fontSize: "1.45rem", color: "#4b1d2c" }}>
+              Choose Your Focus Track
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate("tools")}
+            className="pw-btn pw-btn-outline pw-btn-sm"
+          >
+            View All 11 Tools →
+          </button>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "18px" }}>
+          {CATEGORIES.map((cat) => (
+            <div
+              key={cat.id}
+              onClick={() => {
+                onSelectCategory(cat.id);
+                onNavigate("workspace");
+              }}
+              className="pw-card pw-card-lift"
+              style={{ cursor: "pointer", display: "flex", flexDirection: "column", justifyContent: "space-between" }}
+            >
+              <div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
+                  <span className="pw-pill">{cat.badge}</span>
+                  <span
+                    style={{
+                      width: "36px",
+                      height: "36px",
+                      borderRadius: "10px",
+                      background: "#f5e6ea",
+                      color: "#4b1d2c",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <PwIcon name={cat.icon} size={18} />
+                  </span>
+                </div>
+
+                <h3 style={{ margin: "0 0 8px", fontSize: "1.15rem", color: "#4b1d2c" }}>{cat.title}</h3>
+                <p style={{ margin: "0 0 14px", fontSize: "0.86rem", color: "#5e4c51", lineHeight: 1.5 }}>
+                  {cat.summary}
+                </p>
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", paddingTop: "10px", borderTop: "1px solid rgba(120,54,75,0.12)" }}>
+                {cat.chips.map((chip) => (
+                  <span
+                    key={chip}
+                    style={{
+                      fontSize: "0.74rem",
+                      fontWeight: 600,
+                      padding: "4px 10px",
+                      borderRadius: "999px",
+                      background: "#fcf6f2",
+                      border: "1px solid rgba(120,54,75,0.2)",
+                      color: "#4b1d2c",
+                    }}
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* AI MENTORS SPOTLIGHT */}
+      <section>
+        <div style={{ marginBottom: "14px" }}>
+          <span className="pw-eyebrow">1-on-1 AI Counselors</span>
+          <h2 style={{ margin: "6px 0 0", fontSize: "1.4rem", color: "#4b1d2c" }}>
+            Meet Ava &amp; Ethan
+          </h2>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "18px" }}>
+          {Object.values(AI_MENTORS).map((m) => (
+            <div key={m.id} className="pw-card pw-card-lift" style={{ display: "flex", gap: "16px", alignItems: "flex-start" }}>
+              <MentorAvatar mentorId={m.id} size={52} />
+              <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+                  <h3 style={{ margin: 0, fontSize: "1.12rem", color: "#4b1d2c" }}>{m.name}</h3>
+                  <span className="pw-pill">{m.badge}</span>
+                </div>
+                <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#9e6b21", marginTop: "2px" }}>
+                  {m.role}
+                </div>
+                <p style={{ margin: "8px 0 12px", fontSize: "0.85rem", color: "#5c494e", lineHeight: 1.48 }}>
+                  {m.tagline}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("workspace", m.id)}
+                  className="pw-btn pw-btn-primary pw-btn-sm"
+                >
+                  Start Session with {m.name} →
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
 
-const ICONS = {
-  cap: "M2 9l10-5 10 5-10 5-10-5z M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5",
-  chart: "M3 3v18h18 M7 15l4-4 3 3 5-6",
-  leaf: "M5 19c0-9 5-14 14-14 0 9-5 14-14 14z M5 19l8-8",
-  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
-  heart: "M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z",
-  spark: "M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3",
-  users: "M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1 M10 11a3 3 0 100-6 3 3 0 000 6z M20 20v-1a3 3 0 00-2-3",
-};
-const Icon = ({ name }) => (
-  <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
-    <path d={ICONS[name]} />
-  </svg>
-);
+/* ============================================================================
+   6. DEDICATED AI COUNSELING WORKSPACE PAGE (1-ON-1 CHAT WITH AVA & ETHAN)
+   ============================================================================ */
+function WorkspacePage({
+  activeCategory,
+  onSelectCategory,
+  activeMentor,
+  onSelectMentor,
+  messages,
+  onSendMessage,
+  loading,
+  userNeeds,
+  onClearChat,
+}) {
+  const [input, setInput] = useState("");
+  const endRef = useRef(null);
 
-function SmartScrollArea({ children, scrollRef, style, pillColor = "rgba(120, 54, 75, 0.38)" }) {
-  const internalRef = useRef(null);
-  const elRef = scrollRef || internalRef;
-  const hideTimerRef = useRef(null);
-  const [pill, setPill] = useState({ visible: false, topPct: 0, heightPct: 18 });
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
 
-  const handleScroll = () => {
-    const el = elRef.current;
-    if (!el) return;
-    const maxScroll = el.scrollHeight - el.clientHeight;
-    if (maxScroll <= 4) return;
+  const mentor = AI_MENTORS[activeMentor] || AI_MENTORS.ava;
+  const currentCat = CATEGORIES.find((c) => c.id === activeCategory) || CATEGORIES[0];
 
-    const ratio = Math.min(1, Math.max(0, el.scrollTop / maxScroll));
-    const hPct = Math.min(35, Math.max(12, Math.round((el.clientHeight / el.scrollHeight) * 100)));
-    setPill({ visible: true, topPct: ratio * (100 - hPct), heightPct: hPct });
-
-    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    hideTimerRef.current = setTimeout(() => {
-      setPill((prev) => ({ ...prev, visible: false }));
-    }, 650);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!input.trim() || loading) return;
+    onSendMessage(input.trim());
+    setInput("");
   };
 
-  useEffect(() => {
-    return () => {
-      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    };
-  }, []);
-
   return (
-    <div style={{ position: "relative", flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
-      <div ref={elRef} onScroll={handleScroll} className="pw-clean-scroll" style={{ flex: 1, overflowY: "auto", ...style }}>
-        {children}
-      </div>
+    <div className="pw-container" style={{ paddingTop: "22px", paddingBottom: "32px" }}>
       <div
-        aria-hidden="true"
         style={{
-          position: "absolute",
-          top: "8px",
-          bottom: "8px",
-          right: "5px",
-          width: "6px",
-          pointerEvents: "none",
-          opacity: pill.visible ? 1 : 0,
-          transition: "opacity 0.3s ease",
+          display: "grid",
+          gridTemplateColumns: "minmax(250px, 310px) 1fr",
+          gap: "20px",
+          alignItems: "start",
         }}
+        className="pw-workspace-grid"
       >
-        <span
-          style={{
-            position: "absolute",
-            right: 0,
-            top: `${pill.topPct}%`,
-            height: `${pill.heightPct}%`,
-            minHeight: "22px",
-            width: "5px",
-            borderRadius: "999px",
-            background: pillColor,
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function FormattedMessage({ text }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-      {text.split("\n").map((line, i) => {
-        const trimmed = line.trim();
-        if (!trimmed) return <div key={i} style={{ height: "3px" }} />;
-        const isBullet = /^(\*|-|\d+\.)\s+/.test(trimmed);
-        const cleanLine = trimmed.replace(/^(\*|-)\s+/, "• ");
-        const parts = cleanLine.split(/(\*\*.*?\*\*)/g);
-        return (
-          <div key={i} style={{ paddingLeft: isBullet ? "10px" : "0", textAlign: "left" }}>
-            {parts.map((part, j) =>
-              part.startsWith("**") && part.endsWith("**") ? (
-                <strong key={j}>{part.slice(2, -2)}</strong>
-              ) : (
-                <span key={j}>{part}</span>
-              )
-            )}
+        {/* LEFT CONTROL PANEL */}
+        <div className="pw-card" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div>
+            <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#78364b", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "8px" }}>
+              1. Select AI Mentor
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {Object.values(AI_MENTORS).map((m) => {
+                const selected = activeMentor === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => onSelectMentor(m.id)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                      padding: "10px 12px",
+                      borderRadius: "14px",
+                      border: selected ? "2px solid #d8a657" : "1px solid rgba(120,54,75,0.18)",
+                      background: selected ? "#fdf5e6" : "#ffffff",
+                      textAlign: "left",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <MentorAvatar mentorId={m.id} size={38} speaking={selected} />
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: "0.9rem", color: "#4b1d2c" }}>{m.name}</div>
+                      <div style={{ fontSize: "0.74rem", color: "#68555b" }}>{m.role}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        );
-      })}
-    </div>
-  );
-}
 
-function AvatarCharacterSvg({
-  gender = "female",
-  blink = false,
-  mouthOpen = 0,
-  isThinking = false,
-  isSpeaking = false,
-}) {
-  const isMale = gender === "male";
-  const uid = isMale ? "male" : "female";
+          <div>
+            <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#78364b", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "8px" }}>
+              2. Counseling Track
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
+              {CATEGORIES.map((c) => {
+                const active = activeCategory === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => onSelectCategory(c.id)}
+                    style={{
+                      textAlign: "left",
+                      padding: "9px 12px",
+                      borderRadius: "12px",
+                      border: active ? "1.5px solid #78364b" : "1px solid rgba(120,54,75,0.15)",
+                      background: active ? "#f5e6ea" : "#ffffff",
+                      fontWeight: 700,
+                      fontSize: "0.84rem",
+                      color: "#4b1d2c",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {c.title}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div style={{ paddingTop: "8px", borderTop: "1px solid rgba(120,54,75,0.14)" }}>
+            <div style={{ fontSize: "0.75rem", color: "#68555b", marginBottom: "8px" }}>
+              Quick Prompts for <strong>{mentor.name}</strong>:
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              {currentCat.chips.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => onSendMessage(`Help me with ${chip} (${currentCat.title}).`)}
+                  className="pw-btn pw-btn-outline pw-btn-sm"
+                  style={{ justifyContent: "flex-start", textAlign: "left" }}
+                >
+                  ✦ {chip}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
 
-  return (
-    <svg
-      viewBox="0 0 200 200"
-      style={{
-        width: "100%",
-        height: "100%",
-        transform: isSpeaking ? "translateY(-1.5px)" : "translateY(0px)",
-        transition: "transform 0.2s ease",
-      }}
-      role="img"
-      aria-label={isMale ? "Ethan Male AI Mentor Avatar" : "Ava Female AI Mentor Avatar"}
-    >
-      <defs>
-        <linearGradient id={`pwSkin_${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={isMale ? "#edc4aa" : "#f6d2bd"} />
-          <stop offset="100%" stopColor={isMale ? "#d7a386" : "#e5b398"} />
-        </linearGradient>
-        <linearGradient id={`pwBlazer_${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={isMale ? "#6e2c41" : "#8a3d55"} />
-          <stop offset="100%" stopColor={isMale ? "#3e1422" : "#521d2e"} />
-        </linearGradient>
-        <linearGradient id={`pwHair_${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#26141b" />
-          <stop offset="100%" stopColor="#14090d" />
-        </linearGradient>
-      </defs>
-
-      {!isMale && (
-        <path
-          d="M52 92 C48 44, 152 44, 148 92 C152 132, 142 156, 134 162 L66 162 C58 156, 48 132, 52 92 Z"
-          fill={`url(#pwHair_${uid})`}
-        />
-      )}
-
-      <path
-        d={
-          isMale
-            ? "M30 200 C35 162, 64 150, 100 150 C136 150, 165 162, 170 200 Z"
-            : "M36 200 C40 164, 68 152, 100 152 C132 152, 160 164, 164 200 Z"
-        }
-        fill={`url(#pwBlazer_${uid})`}
-        stroke="#f6dba7"
-        strokeWidth="1.5"
-      />
-      <path d="M82 152 L100 185 L118 152 Z" fill="#fff4e4" />
-      {isMale && <path d="M96 158 L104 158 L102 184 L98 184 Z" fill="#8f3b54" />}
-
-      <rect x={isMale ? "87" : "89"} y="129" width={isMale ? "26" : "22"} height="27" rx="10" fill={isMale ? "#d7a386" : "#e5b398"} />
-
-      {isMale && (
-        <>
-          <ellipse cx="64" cy="96" rx="5.5" ry="9" fill="#d7a386" />
-          <ellipse cx="136" cy="96" rx="5.5" ry="9" fill="#d7a386" />
-        </>
-      )}
-
-      <path
-        d={
-          isMale
-            ? "M65 84 C65 54, 135 54, 135 84 C135 117, 122 139, 100 139 C78 139, 65 117, 65 84 Z"
-            : "M66 86 C66 56, 134 56, 134 86 C134 118, 120 138, 100 138 C80 138, 66 118, 66 86 Z"
-        }
-        fill={`url(#pwSkin_${uid})`}
-      />
-
-      <ellipse cx="78" cy="106" rx="6.5" ry="3.5" fill="rgba(216, 108, 128, 0.22)" />
-      <ellipse cx="122" cy="106" rx="6.5" ry="3.5" fill="rgba(216, 108, 128, 0.22)" />
-
-      {isMale ? (
-        <path
-          d="M63 85 C61 48, 139 46, 137 85 C134 67, 118 61, 102 62 C85 63, 70 68, 63 85 Z"
-          fill={`url(#pwHair_${uid})`}
-        />
-      ) : (
-        <path
-          d="M63 86 C64 52, 136 50, 137 86 C130 68, 112 63, 96 67 C82 70, 70 76, 63 86 Z"
-          fill={`url(#pwHair_${uid})`}
-        />
-      )}
-
-      <path
-        d={isThinking ? "M75 80 Q84 75 92 79" : "M75 81 Q84 77 92 81"}
-        fill="none"
-        stroke="#241219"
-        strokeWidth={isMale ? "3" : "2.4"}
-        strokeLinecap="round"
-      />
-      <path
-        d={isThinking ? "M108 79 Q116 75 125 80" : "M108 81 Q116 77 125 81"}
-        fill="none"
-        stroke="#241219"
-        strokeWidth={isMale ? "3" : "2.4"}
-        strokeLinecap="round"
-      />
-
-      {blink ? (
-        <>
-          <path d="M77 92 Q84 96 91 92" fill="none" stroke="#241219" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M109 92 Q116 96 123 92" fill="none" stroke="#241219" strokeWidth="2.4" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <circle cx="84" cy="92" r="4.4" fill="#231218" />
-          <circle cx="85.5" cy="90.5" r="1.4" fill="#ffffff" />
-          <circle cx="116" cy="92" r="4.4" fill="#231218" />
-          <circle cx="117.5" cy="90.5" r="1.4" fill="#ffffff" />
-        </>
-      )}
-
-      <rect x="72" y="84" width="24" height="16" rx="6" fill="rgba(255,255,255,0.08)" stroke="#f6dba7" strokeWidth="2" />
-      <rect x="104" y="84" width="24" height="16" rx="6" fill="rgba(255,255,255,0.08)" stroke="#f6dba7" strokeWidth="2" />
-      <line x1="96" y1="91" x2="104" y2="91" stroke="#f6dba7" strokeWidth="2" />
-
-      <path d="M100 94 L98 105 L102 106" fill="none" stroke="#b98368" strokeWidth="2" strokeLinecap="round" />
-
-      {isMale && (
-        <path
-          d="M74 114 Q100 135 126 114"
-          fill="none"
-          stroke="rgba(52, 28, 36, 0.16)"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-        />
-      )}
-
-      {mouthOpen > 0 ? (
-        <ellipse
-          cx="100"
-          cy="118"
-          rx={7 + mouthOpen * 0.25}
-          ry={2.2 + mouthOpen * 0.45}
-          fill="#78283e"
-          stroke="#b8566e"
-          strokeWidth="1.4"
-        />
-      ) : (
-        <path d="M90 117 Q100 124 110 117" fill="none" stroke="#9e4258" strokeWidth="2.5" strokeLinecap="round" />
-      )}
-    </svg>
-  );
-}
-
-function LiveAvatarMentorVisual({
-  gender = "female",
-  isSpeaking,
-  isListening,
-  isThinking,
-}) {
-  const [blink, setBlink] = useState(false);
-  const [mouthOpen, setMouthOpen] = useState(0);
-
-  useEffect(() => {
-    const blinkLoop = setInterval(() => {
-      setBlink(true);
-      setTimeout(() => setBlink(false), 150);
-    }, 3600);
-    return () => clearInterval(blinkLoop);
-  }, []);
-
-  useEffect(() => {
-    if (!isSpeaking) {
-      setMouthOpen(0);
-      return;
-    }
-    const talkInterval = setInterval(() => {
-      const levels = [2, 6, 10, 4, 9, 1, 7];
-      setMouthOpen(levels[Math.floor(Math.random() * levels.length)]);
-    }, 115);
-    return () => clearInterval(talkInterval);
-  }, [isSpeaking]);
-
-  return (
-    <div
-      style={{
-        position: "relative",
-        width: "164px",
-        height: "164px",
-        margin: "0 auto 10px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          inset: "0px",
-          borderRadius: "50%",
-          border: isSpeaking
-            ? "2px solid rgba(246, 219, 167, 0.78)"
-            : isListening
-            ? "2px solid rgba(255, 168, 188, 0.8)"
-            : "1.5px solid rgba(248, 227, 186, 0.24)",
-          transform: isSpeaking ? "scale(1.07)" : isListening ? "scale(1.05)" : "scale(1)",
-          boxShadow: isSpeaking
-            ? "0 0 28px rgba(246, 219, 167, 0.45)"
-            : isListening
-            ? "0 0 24px rgba(255, 168, 188, 0.4)"
-            : "none",
-          transition: "all 0.25s ease",
-        }}
-      />
-
-      <div
-        style={{
-          position: "absolute",
-          inset: "9px",
-          borderRadius: "50%",
-          background: "radial-gradient(circle at 35% 30%, #f8e3ba 0%, #c89458 100%)",
-          padding: "3.5px",
-          boxShadow: "0 12px 26px rgba(0, 0, 0, 0.28)",
-        }}
-      >
+        {/* RIGHT LIVE CHAT STREAM */}
         <div
+          className="pw-card"
           style={{
-            width: "100%",
-            height: "100%",
-            borderRadius: "50%",
-            background: "radial-gradient(circle at 50% 25%, #5b2235 0%, #31101b 100%)",
-            overflow: "hidden",
             display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "center",
+            flexDirection: "column",
+            minHeight: "540px",
+            maxHeight: "76vh",
+            padding: 0,
+            overflow: "hidden",
           }}
         >
-          <AvatarCharacterSvg gender={gender} blink={blink} mouthOpen={mouthOpen} isThinking={isThinking} isSpeaking={isSpeaking} />
+          {/* CHAT HEADER */}
+          <div
+            style={{
+              padding: "14px 18px",
+              borderBottom: "1px solid rgba(120,54,75,0.15)",
+              background: "#fdf8f5",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "11px" }}>
+              <MentorAvatar mentorId={mentor.id} size={40} speaking={loading} />
+              <div>
+                <div style={{ fontWeight: 800, color: "#4b1d2c", fontSize: "0.98rem" }}>
+                  {mentor.name} • {mentor.role}
+                </div>
+                <div style={{ fontSize: "0.76rem", color: "#78364b" }}>
+                  Track: {currentCat.title} {userNeeds?.primaryGoal ? `• Goal: ${userNeeds.primaryGoal}` : ""}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClearChat}
+              className="pw-btn pw-btn-outline pw-btn-sm"
+            >
+              New Chat
+            </button>
+          </div>
+
+          {/* MESSAGES LIST */}
+          <div
+            className="pw-clean-scroll"
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              padding: "18px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            {messages.map((msg, i) => {
+              const isUser = msg.role === "user";
+              return (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    justifyContent: isUser ? "flex-end" : "flex-start",
+                    gap: "10px",
+                    alignItems: "flex-start",
+                  }}
+                >
+                  {!isUser && <MentorAvatar mentorId={msg.mentor || activeMentor} size={32} />}
+                  <div
+                    style={{
+                      maxWidth: "80%",
+                      padding: "12px 15px",
+                      borderRadius: isUser ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
+                      background: isUser
+                        ? "linear-gradient(135deg, #4b1d2c 0%, #78364b 100%)"
+                        : "#f8eff1",
+                      color: isUser ? "#fff8f0" : "#2b1d22",
+                      border: isUser ? "1px solid #d8a657" : "1px solid rgba(120,54,75,0.16)",
+                      fontSize: "0.9rem",
+                      lineHeight: 1.55,
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {msg.content}
+                  </div>
+                </div>
+              );
+            })}
+
+            {loading && (
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", color: "#78364b", fontSize: "0.85rem", fontWeight: 600 }}>
+                <MentorAvatar mentorId={activeMentor} size={30} speaking />
+                <span>{mentor.name} is structuring your roadmap...</span>
+              </div>
+            )}
+            <div ref={endRef} />
+          </div>
+
+          {/* MESSAGE COMPOSER */}
+          <form
+            onSubmit={handleSubmit}
+            style={{
+              padding: "12px 16px",
+              borderTop: "1px solid rgba(120,54,75,0.15)",
+              background: "#fdf8f5",
+              display: "flex",
+              gap: "10px",
+            }}
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={`Ask ${mentor.name} about career streams, startup pricing, or study habits...`}
+              className="pw-input"
+              style={{ flex: 1 }}
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || loading}
+              className="pw-btn pw-btn-primary"
+            >
+              <span>Send</span>
+              <PwIcon name="send" size={16} />
+            </button>
+          </form>
         </div>
       </div>
     </div>
   );
 }
 
-function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardXp }) {
-  const [formValues, setFormValues] = useState({});
+/* ============================================================================
+   7. INTERACTIVE TOOL MODAL (HANDLES BOTH APTITUDE IQ TEST & FORM TOOLS)
+   ============================================================================ */
+function ToolRunnerModal({ tool, onClose, onRunPrompt, onEarnXp }) {
+  const [formState, setFormState] = useState({});
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
 
   useEffect(() => {
-    setFormValues({});
-    setQuizIndex(0);
-    setSelectedAnswers({});
-    setQuizSubmitted(false);
-  }, [tool?.id]);
+    if (tool) {
+      const initial = {};
+      (tool.fields || []).forEach((f) => {
+        if (f.type === "select" && f.options?.length) {
+          initial[f.key] = f.options[0];
+        } else {
+          initial[f.key] = "";
+        }
+      });
+      setFormState(initial);
+      setQuizIndex(0);
+      setSelectedAnswers({});
+      setQuizSubmitted(false);
+    }
+  }, [tool]);
 
   if (!tool) return null;
 
-  const isQuiz = Boolean(tool.isQuiz);
-  const questions = tool.questions || [];
-  const currentQ = questions[quizIndex];
+  /* --- APTITUDE & IQ TEST MODAL UI --- */
+  if (tool.isQuiz) {
+    const questions = tool.questions || [];
+    const currentQ = questions[quizIndex];
+    const score = questions.reduce(
+      (acc, q, idx) => (selectedAnswers[idx] === q.answerIndex ? acc + 1 : acc),
+      0
+    );
+    const iqEstimate = 98 + score * 7;
 
-  const calculateScore = () => {
-    let correct = 0;
-    questions.forEach((q, idx) => {
-      if (selectedAnswers[idx] === q.answerIndex) correct += 1;
-    });
-    return correct;
-  };
+    const handleQuizComplete = () => {
+      setQuizSubmitted(true);
+      onEarnXp?.(40);
+    };
 
-  return (
-    <div
-      onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(38, 12, 22, 0.58)",
-        backdropFilter: "blur(6px)",
-        zIndex: 9998,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px",
-      }}
-    >
+    const handleSendResultToAva = () => {
+      const breakdown = questions
+        .map(
+          (q, idx) =>
+            `Q${idx + 1} (${q.skill}): ${
+              selectedAnswers[idx] === q.answerIndex ? "Correct" : "Missed"
+            }`
+        )
+        .join(", ");
+      onRunPrompt(
+        `I just completed the Pathwise Aptitude & IQ Assessment and scored ${score}/${questions.length} (Estimated Cognitive Index: ${iqEstimate}). Breakdown: ${breakdown}. Based on these strengths, recommend my best-fit academic/career domains and a 30-day skill plan.`,
+        "career",
+        "ava"
+      );
+      onClose();
+    };
+    return (
       <div
-        onClick={(e) => e.stopPropagation()}
+        onClick={onClose}
         style={{
-          width: "100%",
-          maxWidth: "550px",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          background: "#ffffff",
-          borderRadius: "24px",
-          border: "1.5px solid rgba(120, 54, 75, 0.25)",
-          boxShadow: "0 26px 64px rgba(43, 14, 24, 0.34)",
-          padding: "24px 26px",
-          textAlign: "left",
-          position: "relative",
-          color: "#2b2124",
+          position: "fixed",
+          inset: 0,
+          background: "rgba(38, 12, 22, 0.72)",
+          backdropFilter: "blur(6px)",
+          zIndex: 10000,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "16px",
         }}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close tool"
+        <div
+          onClick={(e) => e.stopPropagation()}
           style={{
-            position: "absolute",
-            top: "16px",
-            right: "16px",
-            width: "34px",
-            height: "34px",
-            borderRadius: "50%",
-            border: "1px solid #e6d7db",
-            background: "#fcf8f9",
-            color: "#78364b",
-            fontSize: "1.1rem",
-            fontWeight: 700,
-            cursor: "pointer",
+            width: "100%",
+            maxWidth: "560px",
+            maxHeight: "90vh",
+            overflowY: "auto",
+            background: "#fcf8f6",
+            borderRadius: "24px",
+            border: "2px solid #d8a657",
+            boxShadow: "0 28px 64px rgba(43, 14, 24, 0.42)",
+            padding: "26px 28px",
+            color: "#2b1d22",
+            position: "relative",
           }}
         >
-          ×
-        </button>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{
+              position: "absolute",
+              top: "14px",
+              right: "14px",
+              width: "32px",
+              height: "32px",
+              borderRadius: "50%",
+              border: "1px solid rgba(120,54,75,0.25)",
+              background: "#fff",
+              color: "#78364b",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            ×
+          </button>
 
-        <span
-          style={{
-            display: "inline-block",
-            background: "#f6eaed",
-            color: "#78364b",
-            fontSize: "0.72rem",
-            fontWeight: 700,
-            padding: "4px 10px",
-            borderRadius: "999px",
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-            marginBottom: "8px",
-          }}
-        >
-          {tool.badge}
-        </span>
-
-        <h3 style={{ margin: "0 0 6px", fontSize: "1.3rem", color: "#4b1d2c" }}>{tool.title}</h3>
-        <p style={{ margin: "0 0 16px", fontSize: "0.86rem", color: "#66585c" }}>{tool.subtitle}</p>
-
-        {isQuiz ? (
-          quizSubmitted ? (
+          {!quizSubmitted ? (
             <div>
-              {(() => {
-                const score = calculateScore();
-                const pct = Math.round((score / questions.length) * 100);
-                const iqBand =
-                  score >= 4
-                    ? "125+ (High Analytical & Logical Aptitude)"
-                    : score >= 3
-                    ? "112–124 (Strong Problem Solver)"
-                    : "100–111 (Developing Core Reasoning)";
-                return (
-                  <>
-                    <div
-                      style={{
-                        background: "linear-gradient(135deg, #4b1d2c, #78364b)",
-                        color: "#fff8f0",
-                        borderRadius: "18px",
-                        padding: "16px 18px",
-                        marginBottom: "14px",
-                      }}
-                    >
-                      <div style={{ fontSize: "0.75rem", opacity: 0.85, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                        Assessment Complete • +30 XP Earned
-                      </div>
-                      <div style={{ fontSize: "1.65rem", fontWeight: 800, color: "#f6dba7", margin: "4px 0" }}>
-                        {score} / {questions.length} ({pct}%)
-                      </div>
-                      <div style={{ fontSize: "0.86rem" }}>
-                        Estimated Aptitude Band: <strong>{iqBand}</strong>
-                      </div>
-                    </div>
-
-                    <div style={{ maxHeight: "190px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px", marginBottom: "14px" }}>
-                      {questions.map((q, idx) => {
-                        const isRight = selectedAnswers[idx] === q.answerIndex;
-                        return (
-                          <div
-                            key={q.id}
-                            style={{
-                              padding: "10px 12px",
-                              borderRadius: "12px",
-                              background: isRight ? "#eef8f1" : "#fdf1f3",
-                              border: `1px solid ${isRight ? "#bfe3ca" : "#f2c6ce"}`,
-                              fontSize: "0.82rem",
-                            }}
-                          >
-                            <strong>
-                              Q{idx + 1} ({q.skill}):
-                            </strong>{" "}
-                            {isRight ? "Correct ✓" : `Correct answer: ${q.options[q.answerIndex]}`}
-                            <div style={{ color: "#5c4d52", marginTop: "2px" }}>{q.explanation}</div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", flexWrap: "wrap" }}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQuizIndex(0);
-                          setSelectedAnswers({});
-                          setQuizSubmitted(false);
-                        }}
-                        style={{
-                          padding: "9px 16px",
-                          borderRadius: "12px",
-                          border: "1px solid #d7c3c8",
-                          background: "#fff",
-                          color: "#78364b",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
-                      >
-                        Retake Test
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onRunAiPrompt(
-                            categoryId,
-                            `I just scored ${score}/${questions.length} (${pct}%) on the Pathwise Aptitude & IQ Test (${iqBand}). Recommend ideal career domains and a study plan tailored to my reasoning score.`
-                          );
-                          onClose();
-                        }}
-                        style={{
-                          padding: "9px 18px",
-                          borderRadius: "12px",
-                          border: "none",
-                          background: "#78364b",
-                          color: "#fff",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
-                      >
-                        Discuss Score with AI Mentor →
-                      </button>
-                    </div>
-                  </>
-                );
-              })()}
-            </div>
-          ) : (
-            <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", fontWeight: 700, color: "#78364b", marginBottom: "8px" }}>
-                <span>
-                  Question {quizIndex + 1} of {questions.length}
-                </span>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", fontWeight: 800, color: "#78364b", textTransform: "uppercase", marginBottom: "6px" }}>
                 <span>{currentQ.skill}</span>
-              </div>
-              <div style={{ width: "100%", height: "6px", background: "#f2e5e8", borderRadius: "999px", overflow: "hidden", marginBottom: "14px" }}>
-                <div style={{ width: `${((quizIndex + 1) / questions.length) * 100}%`, height: "100%", background: "#78364b", transition: "width 0.25s ease" }} />
+                <span>Question {quizIndex + 1} of {questions.length}</span>
               </div>
 
-              <p style={{ fontSize: "0.98rem", fontWeight: 600, color: "#2b2124", marginBottom: "12px", lineHeight: 1.45 }}>
+              <div style={{ width: "100%", height: "7px", background: "#edd8de", borderRadius: "999px", overflow: "hidden", marginBottom: "18px" }}>
+                <div
+                  style={{
+                    width: `${((quizIndex + 1) / questions.length) * 100}%`,
+                    height: "100%",
+                    background: "linear-gradient(90deg, #4b1d2c, #d8a657)",
+                    transition: "width 0.3s ease",
+                  }}
+                />
+              </div>
+
+              <h3 style={{ margin: "0 0 16px", fontSize: "1.12rem", lineHeight: 1.45, color: "#4b1d2c" }}>
                 {currentQ.question}
-              </p>
+              </h3>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "18px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "9px", marginBottom: "20px" }}>
                 {currentQ.options.map((opt, idx) => {
                   const chosen = selectedAnswers[quizIndex] === idx;
                   return (
@@ -1282,17 +1823,19 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
                       onClick={() => setSelectedAnswers((prev) => ({ ...prev, [quizIndex]: idx }))}
                       style={{
                         textAlign: "left",
-                        padding: "10px 14px",
-                        borderRadius: "12px",
-                        border: chosen ? "2px solid #78364b" : "1px solid #e3d3d7",
-                        background: chosen ? "#fdf4f6" : "#ffffff",
-                        color: "#2b2124",
-                        fontWeight: chosen ? 600 : 500,
-                        fontSize: "0.88rem",
+                        padding: "12px 15px",
+                        borderRadius: "14px",
+                        border: chosen ? "2px solid #78364b" : "1px solid rgba(120,54,75,0.22)",
+                        background: chosen ? "#f5e6ea" : "#ffffff",
+                        fontWeight: 600,
+                        fontSize: "0.9rem",
+                        color: "#2b1d22",
                         cursor: "pointer",
                       }}
                     >
-                      <strong style={{ color: "#78364b", marginRight: "8px" }}>{String.fromCharCode(65 + idx)}.</strong>
+                      <strong style={{ color: "#78364b", marginRight: "8px" }}>
+                        {String.fromCharCode(65 + idx)}.
+                      </strong>
                       {opt}
                     </button>
                   );
@@ -1303,171 +1846,263 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
                 <button
                   type="button"
                   disabled={quizIndex === 0}
-                  onClick={() => setQuizIndex((i) => Math.max(0, i - 1))}
+                  onClick={() => setQuizIndex((i
+                  /* ============================================================================
+   8. ALL 11 TOOLS & APTITUDE IQ TEST PAGE
+   ============================================================================ */
+function ToolsDirectoryPage({ onOpenTool }) {
+  const [filter, setFilter] = useState("all");
+
+  const groups = [
+    { id: "career", title: "Student & Career Counseling (5 Tools)", items: CAREER_TOOLS },
+    { id: "business", title: "Business & Startup Counseling (3 Tools)", items: BUSINESS_TOOLS },
+    { id: "self_dev", title: "Self-Development & Mindset (3 Tools)", items: SELF_DEV_TOOLS },
+  ];
+
+  const visibleGroups = filter === "all" ? groups : groups.filter((g) => g.id === filter);
+
+  return (
+    <div className="pw-container" style={{ paddingTop: "24px", paddingBottom: "40px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "14px", marginBottom: "22px" }}>
+        <div>
+          <span className="pw-eyebrow">11 Interactive Counseling Tools</span>
+          <h1 style={{ margin: "8px 0 4px", fontSize: "1.75rem", color: "#4b1d2c" }}>
+            Assessments, Roadmaps &amp; Calculators
+          </h1>
+          <p style={{ margin: 0, fontSize: "0.9rem", color: "#5e4c51" }}>
+            Launch the <strong>Aptitude &amp; IQ Assessment</strong> or fill in any structured tool to generate an instant roadmap with Ava or Ethan.
+          </p>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          {[
+            { id: "all", label: "All 11 Tools" },
+            { id: "career", label: "Career (5)" },
+            { id: "business", label: "Business (3)" },
+            { id: "self_dev", label: "Mindset (3)" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`pw-btn pw-btn-sm ${filter === tab.id ? "pw-btn-primary" : "pw-btn-outline"}`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "26px" }}>
+        {visibleGroups.map((group) => (
+          <section key={group.id}>
+            <h2 style={{ margin: "0 0 12px", fontSize: "1.18rem", color: "#4b1d2c" }}>{group.title}</h2>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+              {group.items.map((tool) => (
+                <div
+                  key={tool.id}
+                  onClick={() => onOpenTool(tool)}
+                  className="pw-card pw-card-lift"
                   style={{
-                    padding: "9px 16px",
-                    borderRadius: "12px",
-                    border: "1px solid #e3d3d7",
-                    background: "#fff",
-                    color: quizIndex === 0 ? "#b8a8ac" : "#78364b",
-                    fontWeight: 600,
-                    cursor: quizIndex === 0 ? "not-allowed" : "pointer",
+                    cursor: "pointer",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    borderColor: tool.isQuiz ? "#d8a657" : undefined,
                   }}
                 >
-                  ← Previous
-                </button>
+                  <div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+                      <span className="pw-pill">{tool.badge}</span>
+                      {tool.isQuiz && (
+                        <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "#9e6b21" }}>
+                          ★ Featured MCQ Test
+                        </span>
+                      )}
+                    </div>
+                    <h3 style={{ margin: "0 0 6px", fontSize: "1.08rem", color: "#4b1d2c" }}>{tool.title}</h3>
+                    <p style={{ margin: "0 0 16px", fontSize: "0.84rem", color: "#5e4c51", lineHeight: 1.48 }}>
+                      {tool.subtitle}
+                    </p>
+                  </div>
 
-                {quizIndex < questions.length - 1 ? (
-                  <button
-                    type="button"
-                    disabled={selectedAnswers[quizIndex] === undefined}
-                    onClick={() => setQuizIndex((i) => i + 1)}
-                    style={{
-                      padding: "9px 18px",
-                      borderRadius: "12px",
-                      border: "none",
-                      background: selectedAnswers[quizIndex] === undefined ? "rgba(120, 54, 75, 0.4)" : "#78364b",
-                      color: "#fff",
-                      fontWeight: 600,
-                      cursor: selectedAnswers[quizIndex] === undefined ? "not-allowed" : "pointer",
-                    }}
-                  >
-                    Next Question →
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={selectedAnswers[quizIndex] === undefined}
-                    onClick={() => {
-                      setQuizSubmitted(true);
-                      onAwardXp?.(30);
-                    }}
-                    style={{
-                      padding: "9px 20px",
-                      borderRadius: "12px",
-                      border: "none",
-                      background: selectedAnswers[quizIndex] === undefined ? "rgba(120, 54, 75, 0.4)" : "#78364b",
-                      color: "#fff",
-                      fontWeight: 600,
-                      cursor: selectedAnswers[quizIndex] === undefined ? "not-allowed" : "pointer",
-                    }}
-                  >
-                    Submit &amp; View Score ✨
-                  </button>
-                )}
-              </div>
+                  <div>
+                    <button
+                      type="button"
+                      className={`pw-btn pw-btn-sm ${tool.isQuiz ? "pw-btn-gold" : "pw-btn-primary"}`}
+                      style={{ width: "100%" }}
+                    >
+                      {tool.buttonText} →
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
-          )
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const prompt = tool.buildPrompt(formValues);
-              onAwardXp?.(20);
-              onRunAiPrompt(categoryId, prompt);
-              onClose();
-            }}
-            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-          >
-            {tool.fields.map((f) => (
-              <div key={f.key}>
-                <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "#4b1d2c", marginBottom: "5px" }}>
-                  {f.label}
-                </label>
-                {f.type === "select" ? (
-                  <select
-                    value={formValues[f.key] || f.options[0]}
-                    onChange={(e) => setFormValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
-                    style={{
-                      width: "100%",
-                      padding: "10px 12px",
-                      borderRadius: "12px",
-                      border: "1px solid #dccad0",
-                      background: "#fcf9fa",
-                      fontSize: "0.9rem",
-                      color: "#2b2124",
-                    }}
-                  >
-                    {f.options.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    required
-                    value={formValues[f.key] || ""}
-                    onChange={(e) => setFormValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
-                    placeholder={f.placeholder}
-                    style={{
-                      width: "100%",
-                      padding: "10px 12px",
-                      borderRadius: "12px",
-                      border: "1px solid #dccad0",
-                      background: "#fcf9fa",
-                      fontSize: "0.9rem",
-                      color: "#2b2124",
-                    }}
-                  />
-                )}
-              </div>
-            ))}
-
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "6px" }}>
-              <button
-                type="button"
-                onClick={onClose}
-                style={{
-                  padding: "10px 16px",
-                  borderRadius: "12px",
-                  border: "1px solid #dccad0",
-                  background: "#fff",
-                  color: "#66585c",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                style={{
-                  padding: "10px 20px",
-                  borderRadius: "12px",
-                  border: "none",
-                  background: "#78364b",
-                  color: "#fff",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                {tool.buttonText} with AI ✨
-              </button>
-            </div>
-          </form>
-        )}
+          </section>
+        ))}
       </div>
     </div>
   );
 }
 
 /* ============================================================================
-   4. MAIN PATHWISE APPLICATION (FIT-TO-SCREEN + STRUCTURED VARIETY + ONBOARDING)
+   9. DEDICATED FAQS & STUDENT STORIES PAGE (CLEANLY SEPARATED FROM HOME)
    ============================================================================ */
+function InsightsPage({ onNavigate }) {
+  const [openFaq, setOpenFaq] = useState(0);
+
+  const faqs = [
+    {
+      q: "How is Pathwise different from generic AI chatbots?",
+      a: "Pathwise combines two specialized AI mentors (Ava for Career & Mindset, Ethan for Startups & Execution), an interactive Aptitude & IQ Assessment, and 11 structured forms that convert your exact stage into step-by-step roadmaps.",
+    },
+    {
+      q: "Who should take the Aptitude & IQ Assessment?",
+      a: "Students in Classes 9–12 choosing streams, college undergraduates comparing career paths, or anyone wanting an objective benchmark of their numerical, logical, and analytical reasoning.",
+    },
+    {
+      q: "Can early-stage founders use Pathwise for pricing and validation?",
+      a: "Yes. Switch to Ethan or open the Business Counseling tools (Startup Idea Validator, 1-Page Lean Canvas, and Pricing & Break-Even Planner) to calculate margins and test customer demand.",
+    },
+    {
+      q: "Does Pathwise save my onboarding preferences?",
+      a: "Yes. Your 3-step onboarding profile is saved locally in your browser so Ava and Ethan tailor every session automatically.",
+    },
+  ];
+
+  const stories = [
+    {
+      name: "Aarav M. • Class 12 Student",
+      outcome: "Resolved Engineering vs Design Confusion",
+      quote: "The Aptitude & IQ test showed high visual-logical strength, and Ava mapped a 6-month UI/UX + Frontend portfolio plan I actually stuck to.",
+    },
+    {
+      name: "Sneha & Team • Student Founders",
+      outcome: "Validated Pricing & First 60 Orders",
+      quote: "Ethan's Pricing & Break-Even Planner helped us fix our packaging margins before launch instead of guessing prices.",
+    },
+    {
+      name: "Rohan K. • Final Year B.Tech",
+      outcome: "Turned Exam Stress into Daily 3-Hour Sprints",
+      quote: "The 7-Day Focus Architect broke my placement prep into calm daily blocks without burnout.",
+    },
+  ];
+
+  return (
+    <div className="pw-container" style={{ paddingTop: "24px", paddingBottom: "40px" }}>
+      <div style={{ marginBottom: "24px" }}>
+        <span className="pw-eyebrow">Community &amp; Answers</span>
+        <h1 style={{ margin: "8px 0 4px", fontSize: "1.75rem", color: "#4b1d2c" }}>
+          User Stories &amp; Frequently Asked Questions
+        </h1>
+        <p style={{ margin: 0, fontSize: "0.9rem", color: "#5e4c51" }}>
+          Real outcomes from students and young founders using Pathwise.
+        </p>
+      </div>
+
+      {/* STORIES */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px", marginBottom: "30px" }}>
+        {stories.map((st) => (
+          <div key={st.name} className="pw-card pw-card-lift">
+            <span className="pw-pill">{st.outcome}</span>
+            <p style={{ margin: "12px 0", fontSize: "0.9rem", lineHeight: 1.55, color: "#3d2c31", fontStyle: "italic" }}>
+              “{st.quote}”
+            </p>
+            <div style={{ fontWeight: 800, fontSize: "0.84rem", color: "#4b1d2c" }}>{st.name}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* FAQS ACCORDION */}
+      <div className="pw-card" style={{ maxWidth: "820px" }}>
+        <h2 style={{ margin: "0 0 14px", fontSize: "1.3rem", color: "#4b1d2c" }}>Frequently Asked Questions</h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {faqs.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div
+                key={idx}
+                style={{
+                  borderRadius: "14px",
+                  border: "1px solid rgba(120,54,75,0.18)",
+                  background: isOpen ? "#fdf7f8" : "#ffffff",
+                  overflow: "hidden",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  style={{
+                    width: "100%",
+                    textAlign: "left",
+                    padding: "14px 16px",
+                    background: "transparent",
+                    border: "none",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    fontWeight: 700,
+                    fontSize: "0.94rem",
+                    color: "#4b1d2c",
+                    cursor: "pointer",
+                  }}
+                >
+                  <span>{item.q}</span>
+                  <span style={{ fontSize: "1.1rem", color: "#9e6b21" }}>{isOpen ? "−" : "+"}</span>
+                </button>
+                {isOpen && (
+                  <div style={{ padding: "0 16px 14px", fontSize: "0.87rem", color: "#574349", lineHeight: 1.55 }}>
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ marginTop: "18px", display: "flex", gap: "10px" }}>
+          <button type="button" onClick={() => onNavigate("workspace")} className="pw-btn pw-btn-primary pw-btn-sm">
+            Ask Ava or Ethan Directly →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+  /* ============================================================================
+   10. MAIN ROOT APP COMPONENT (WITH SMART BACKEND + OFFLINE FALLBACK)
+   ============================================================================ */
+function buildSmartFallbackReply(text, mentorId, categoryId, userNeeds) {
+  const mentor = AI_MENTORS[mentorId] || AI_MENTORS.ava;
+  const goalNote = userNeeds?.primaryGoal
+    ? ` (Tailored to your goal: ${userNeeds.primaryGoal})`
+    : "";
+
+  if (mentorId === "ethan" || categoryId === "business") {
+    return `${mentor.name} here${goalNote}.\n\nHere is a crisp 3-step execution plan for "${text}":\n1. Validate Before Building: Talk to 10 target buyers in the next 48 hours and test willingness to pay before spending on inventory or code.\n2. Protect Unit Margins: Keep gross margin above 45–55% after packaging, delivery, and acquisition costs.\n3. First 30-Day Metric: Focus on repeatable organic orders or demos rather than broad ads.\n\nWant me to break down your exact pricing tiers or customer pitch next?`;
+  }
+
+  return `${mentor.name} here${goalNote}.\n\nLet's turn "${text}" into a calm, structured roadmap:\n1. Clarify Your Core Strength: Combine your Aptitude & IQ score with the subjects/tasks you naturally enjoy.\n2. 30-Day Action Sprint: Dedicate 60–90 focused minutes daily to building one real proof-of-work project or mock test routine.\n3. Weekly Checkpoint: Review progress every Sunday and adjust one bottleneck at a time.\n\nTell me your current class/year or target timeline, and I will map your exact weekly schedule.`;
+}
+
 export default function App() {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => {
+  const [activePage, setActivePage] = useState("home");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+
+  const [activeCategory, setActiveCategory] = useState("career");
+  const [activeMentor, setActiveMentor] = useState("ava");
+  const [activeTool, setActiveTool] = useState(null);
+
+  const [xp, setXp] = useState(() => {
     try {
-      return localStorage.getItem("pathwise_token") || "";
+      const saved = localStorage.getItem("pathwise_xp");
+      return saved ? Number(saved) : 50;
     } catch {
-      return "";
+      return 50;
     }
   });
-  const [isDemoMode, setIsDemoMode] = useState(false);
 
-  const [showOnboarding, setShowOnboarding] = useState(false);
   const [userNeeds, setUserNeeds] = useState(() => {
     try {
       const saved = localStorage.getItem("pathwise_user_needs");
@@ -1477,1675 +2112,212 @@ export default function App() {
     }
   });
 
-  const [authTab, setAuthTab] = useState("login");
-  const [authName, setAuthName] = useState("");
-  const [authEmail, setAuthEmail] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
-  const [authError, setAuthError] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
-
-  const [stats, setStats] = useState({ total_sessions: 0, total_messages: 0, xp: 0, level: "Explorer", streak: 1 });
-  const [history, setHistory] = useState([]);
-  const [activeSessionId, setActiveSessionId] = useState(null);
-
-  const [category, setCategory] = useState("career");
-  const [chatMode, setChatMode] = useState("text");
-  const [avatarGender, setAvatarGender] = useState("female");
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState("");
-  const [sending, setSending] = useState(false);
-  const [chatError, setChatError] = useState("");
-
-  const [activeTool, setActiveTool] = useState(null);
-
-  const [navMenuOpen, setNavMenuOpen] = useState(false);
-  const [theme, setTheme] = useState("light");
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [activePage, setActivePage] = useState("home");
-
-  const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [voiceStatus, setVoiceStatus] = useState("");
-  const [availableVoices, setAvailableVoices] = useState([]);
-
-  const recognitionRef = useRef(null);
-  const chatMessagesContainerRef = useRef(null);
-  const workspaceCardRef = useRef(null);
-  const activeToolCategoryRef = useRef("career");
-  const sendMessageRef = useRef(null);
-  const hasRestoredSessionRef = useRef(false);
-
-  const activeCategory = CATEGORIES.find((c) => c.id === category) || CATEGORIES[0];
-  const mentorName = avatarGender === "male" ? "Ethan" : "Ava";
-
-  const scrollChatToBottom = (smooth = true) => {
-    const el = chatMessagesContainerRef.current;
-    if (el) {
-      el.scrollTo({
-        top: el.scrollHeight,
-        behavior: smooth ? "smooth" : "auto",
-      });
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try {
+      return !localStorage.getItem("pathwise_user_needs");
+    } catch {
+      return false;
     }
-  };
+  });
 
-  useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const loadVoices = () => {
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (voices.length > 0) setAvailableVoices(voices);
-    };
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen((prev) => !prev);
-      } else if (e.key === "Escape") {
-        setPaletteOpen(false);
-        setNavMenuOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  const [messages, setMessages] = useState([
+    {
+      role: "assistant",
+      mentor: "ava",
+      content:
+        "Welcome to Pathwise! I'm Ava (Career & Mindset), and Ethan (Startup & Execution) is right beside me. Tell us what decision you're working through—or launch the Aptitude & IQ Test anytime.",
+    },
+  ]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     try {
-      const savedTheme = localStorage.getItem("pathwise_theme");
-      if (savedTheme === "dark") setTheme("dark");
+      localStorage.setItem("pathwise_xp", String(xp));
     } catch {}
-  }, []);
+  }, [xp]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      try {
-        localStorage.setItem("pathwise_theme", next);
-      } catch {}
-      return next;
-    });
+  const handleEarnXp = (points) => {
+    setXp((prev) => prev + points);
   };
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      scrollChatToBottom(true);
-    }, 60);
-    return () => clearTimeout(timer);
-  }, [messages.length, sending, chatMode]);
-
-  useEffect(() => {
-    if (token && !user && !isDemoMode) {
-      loadUserData(token);
-    }
-  }, [token]);
-
-  useEffect(() => {
-    if (!user || isDemoMode) {
-      hasRestoredSessionRef.current = false;
-      return;
-    }
-
-    const storageKey = `pathwise_last_session_${user.email || "user"}`;
-    const activeInHistory = activeSessionId && history.find((s) => s.id === activeSessionId);
-
-    if (activeInHistory && messages.length > 0) {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(activeInHistory));
-      } catch {}
-      return;
-    }
-
-    if (!hasRestoredSessionRef.current && history.length > 0) {
-      hasRestoredSessionRef.current = true;
-      let targetSession = null;
-      try {
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          targetSession = history.find((s) => s.id === parsed.id) || parsed;
-        }
-      } catch {}
-      if (!targetSession) targetSession = history[0];
-      if (targetSession) {
-        setActiveSessionId(targetSession.id);
-        setCategory(targetSession.category || "career");
-        setMessages(targetSession.messages || []);
-      }
-    }
-  }, [user, isDemoMode, history, activeSessionId, messages.length]);
-
-  const stopSpeech = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setIsSpeaking(false);
+  const handleNavigate = (page, mentorOverride) => {
+    if (mentorOverride) setActiveMentor(mentorOverride);
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const stopListening = () => {
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {}
-      recognitionRef.current = null;
-    }
-    setIsListening(false);
-  };
+  const handleSendMessage = async (text, categoryOverride, mentorOverride) => {
+    const targetCategory = categoryOverride || activeCategory;
+    const targetMentor = mentorOverride || activeMentor;
 
-  const handleModeSwitch = (nextMode) => {
-    stopSpeech();
-    stopListening();
-    setVoiceStatus("");
-    setChatMode(nextMode);
-  };
+    setActiveCategory(targetCategory);
+    setActiveMentor(targetMentor);
+    setActivePage("workspace");
 
-  const handleGenderSwitch = (nextGender) => {
-    stopSpeech();
-    setAvatarGender(nextGender);
-    setVoiceStatus(`Switched avatar to ${nextGender === "male" ? "Ethan" : "Ava"}`);
-  };
-
-  const speakAvatarReply = (rawText) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-
-    const cleanText = rawText
-      .replace(/\*\*/g, "")
-      .replace(/[#*_`>-]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 750);
-
-    if (!cleanText) return;
-
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    const voices = availableVoices.length > 0 ? availableVoices : window.speechSynthesis.getVoices();
-    const enVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
-    const pool = enVoices.length > 0 ? enVoices : voices;
-
-    let selectedVoice = null;
-    if (avatarGender === "male") {
-      selectedVoice =
-        pool.find((v) => /david|mark|alex|daniel|guy|ryan|matthew|james|male/i.test(v.name)) ||
-        pool.find((v) => !/zira|samantha|victoria|aria|jenny|female|woman/i.test(v.name)) ||
-        pool[0];
-      utterance.pitch = 0.94;
-      utterance.rate = 0.99;
-    } else {
-      selectedVoice =
-        pool.find((v) => /zira|samantha|victoria|aria|jenny|female|woman|google uk english female/i.test(v.name)) ||
-        pool[0];
-      utterance.pitch = 1.08;
-      utterance.rate = 1.01;
-    }
-
-    if (selectedVoice) utterance.voice = selectedVoice;
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    window.speechSynthesis.speak(utterance);
-  };
-
-  const startVoiceInput = () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      setVoiceStatus("Voice microphone requires Chrome or Edge browser.");
-      return;
-    }
-
-    stopSpeech();
-
-    if (isListening) {
-      stopListening();
-      setVoiceStatus("Mic paused.");
-      return;
-    }
+    const updatedHistory = [...messages, { role: "user", content: text }];
+    setMessages(updatedHistory);
+    setLoading(true);
+    handleEarnXp(10);
 
     try {
-      const recognition = new SpeechRecognition();
-      recognition.lang = "en-US";
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      let finalTranscript = "";
-
-      recognition.onstart = () => {
-        setIsListening(true);
-        setVoiceStatus(`${mentorName} is listening... speak clearly`);
-      };
-
-      recognition.onresult = (event) => {
-        let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript + " ";
-          } else {
-            interim += transcript;
-          }
-        }
-        setInput((finalTranscript + interim).trim());
-      };
-
-      recognition.onerror = (e) => {
-        setIsListening(false);
-        setVoiceStatus(e.error === "not-allowed" ? "Microphone permission blocked." : "Could not hear clearly. Try again.");
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-        recognitionRef.current = null;
-        const spokenText = finalTranscript.trim();
-        if (spokenText) {
-          setVoiceStatus(`Sending to ${mentorName}...`);
-          sendMessageRef.current?.(spokenText, true);
-        } else {
-          setVoiceStatus("");
-        }
-      };
-
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch {
-      setIsListening(false);
-      setVoiceStatus("Unable to start microphone.");
-    }
-  };
-
-  const loadUserData = async (authToken) => {
-    try {
-      const headers = { Authorization: `Bearer ${authToken}` };
-      const [meRes, histRes, statsRes] = await Promise.all([
-        fetch(`${API_URL}/api/auth/me`, { headers }),
-        fetch(`${API_URL}/api/sessions`, { headers }),
-        fetch(`${API_URL}/api/stats`, { headers }),
-      ]);
-      if (!meRes.ok) throw new Error("Session expired");
-      const me = await meRes.json();
-      setUser(me);
-      setIsDemoMode(false);
-      if (histRes.ok) setHistory(await histRes.json());
-      if (statsRes.ok) {
-        const s = await statsRes.json();
-        setStats((prev) => ({
-          ...prev,
-          total_sessions: s.total_sessions ?? prev.total_sessions,
-          total_messages: s.total_messages ?? prev.total_messages,
-        }));
-      }
-    } catch {
-      localStorage.removeItem("pathwise_token");
-      setToken("");
-      setUser(null);
-    }
-  };
-
-  const handleAuthSubmit = async (e) => {
-    e.preventDefault();
-    setAuthError("");
-    setAuthLoading(true);
-    try {
-      const endpoint = authTab === "signup" ? "/api/auth/signup" : "/api/auth/login";
-      const payload =
-        authTab === "signup"
-          ? { name: authName, email: authEmail, password: authPassword }
-          : { email: authEmail, password: authPassword };
-
-      const res = await fetch(`${API_URL}${endpoint}`, {
+      const res = await fetch(`${API_URL}/api/counsel`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          message: text,
+          category: targetCategory,
+          mentor: targetMentor,
+          user_needs: userNeeds,
+          history: updatedHistory.slice(-8),
+        }),
       });
+
+      if (!res.ok) throw new Error("Backend unavailable");
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Authentication failed");
+      const replyText =
+        data.reply || data.response || data.message || buildSmartFallbackReply(text, targetMentor, targetCategory, userNeeds);
 
-      localStorage.setItem("pathwise_token", data.access_token);
-      setToken(data.access_token);
-      setUser(data.user);
-      setIsDemoMode(false);
-      await loadUserData(data.access_token);
-
-      if (authTab === "signup") {
-        setShowOnboarding(true);
-      } else {
-        setActivePage("workspace");
-        setTimeout(() => go("workspace"), 120);
-      }
-    } catch (err) {
-      setAuthError(err.message);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", mentor: targetMentor, content: replyText },
+      ]);
+    } catch {
+      const fallback = buildSmartFallbackReply(text, targetMentor, targetCategory, userNeeds);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", mentor: targetMentor, content: fallback },
+      ]);
     } finally {
-      setAuthLoading(false);
+      setLoading(false);
     }
+  };
+
+  const handleClearChat = () => {
+    const m = AI_MENTORS[activeMentor] || AI_MENTORS.ava;
+    setMessages([
+      {
+        role: "assistant",
+        mentor: m.id,
+        content: `Fresh session started with ${m.name}. What goal, exam, or startup decision should we structure first?`,
+      },
+    ]);
   };
 
   const handleOnboardingComplete = (needsData) => {
     setUserNeeds(needsData);
     setShowOnboarding(false);
+    handleEarnXp(30);
 
-    let targetCat = "career";
-    if (needsData.primaryGoal?.includes("Business")) targetCat = "business";
-    else if (needsData.primaryGoal?.includes("Self-Development")) targetCat = "self_dev";
-
-    if (!user) {
-      setIsDemoMode(true);
-      setUser({ name: "Personalized Explorer", email: "explorer@pathwise.ai" });
-      setActiveSessionId("demo_onboard_1");
+    if (needsData.primaryGoal?.includes("Business")) {
+      setActiveCategory("business");
+      setActiveMentor("ethan");
+    } else if (needsData.primaryGoal?.includes("Self-Development")) {
+      setActiveCategory("self_dev");
+      setActiveMentor("ava");
+    } else {
+      setActiveCategory("career");
+      setActiveMentor("ava");
     }
 
-    setCategory(targetCat);
-    setActivePage("workspace");
-
-    const welcomeSummary = `Welcome! Based on your profile (**${needsData.primaryGoal}** • **${needsData.currentStage}**), I have tailored your workspace to solve: *"${needsData.biggestChallenge}"*. How would you like to begin today?`;
-    setMessages([{ role: "assistant", text: welcomeSummary }]);
-    setTimeout(() => go("workspace"), 120);
-  };
-
-  const enterDemoMode = (selectedCat = "career") => {
-    setIsDemoMode(true);
-    setUser({ name: "Guest Explorer", email: "demo@pathwise.ai" });
-    setCategory(selectedCat);
-    setActivePage("workspace");
-    setActiveSessionId("demo_session_1");
-    setStats({ total_sessions: 1, total_messages: 2, xp: 40, level: "Explorer", streak: 1 });
-    setMessages([
-      {
-        role: "assistant",
-        text: "Welcome to your live Pathwise Demo Workspace! Ask me anything about career roadmaps, startup ideas, or study habits—or launch any of the 11 interactive tools.",
-      },
-    ]);
-    setTimeout(() => go("workspace"), 120);
-  };
-
-  const logout = () => {
-    stopSpeech();
-    stopListening();
-    localStorage.removeItem("pathwise_token");
-    setToken("");
-    setUser(null);
-    setIsDemoMode(false);
-    setMessages([]);
-    setHistory([]);
-    setActiveSessionId(null);
-    setActivePage("home");
-  };
-
-  const startNewChat = (newCat = category) => {
-    stopSpeech();
-    stopListening();
-    setCategory(newCat);
-    setActiveSessionId(null);
-    setMessages([]);
-    setChatError("");
-  };
-
-  const openChatWithCategory = (catId, mode = "text", preferredGender = null) => {
-    stopSpeech();
-    stopListening();
-    setCategory(catId);
-    setChatMode(mode);
-    if (preferredGender) setAvatarGender(preferredGender);
-    setActivePage("workspace");
-    if (category !== catId) {
-      setActiveSessionId(null);
-      setMessages([]);
+    if (needsData.biggestChallenge?.includes("IQ")) {
+      const iqTool = CAREER_TOOLS.find((t) => t.id === "aptitude_iq_test");
+      if (iqTool) setActiveTool(iqTool);
+    } else {
+      setActivePage("workspace");
     }
-    setTimeout(() => {
-      workspaceCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 100);
-  };
-
-  const openTool = (catId, toolObj) => {
-    activeToolCategoryRef.current = catId;
-    setActiveTool(toolObj);
-  };
-
-  const jumpToTool = (catId, toolObj) => {
-    if (!user) {
-      enterDemoMode(catId);
-    }
-    setActivePage("workspace");
-    setTimeout(() => {
-      openTool(catId, toolObj);
-    }, 120);
-  };
-
-  const awardXp = (points) => {
-    setStats((prev) => {
-      const nextXp = (prev.xp || 0) + points;
-      return { ...prev, xp: nextXp, level: getLevelFromXp(nextXp) };
-    });
-  };
-
-  const sendMessage = async (overrideText, fromVoice = false, overrideCategory = null) => {
-    const trimmed = (typeof overrideText === "string" ? overrideText : input).trim();
-    if (!trimmed || sending) return;
-
-    const targetCategory = overrideCategory || category;
-    if (overrideCategory && overrideCategory !== category) {
-      setCategory(overrideCategory);
-    }
-
-    const shouldSpeak = fromVoice || chatMode === "avatar";
-    setInput("");
-    setChatError("");
-    stopSpeech();
-    setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
-    setSending(true);
-    setTimeout(() => scrollChatToBottom(true), 30);
-
-    if (isDemoMode) {
-      setTimeout(() => {
-        const contextTag = userNeeds ? ` (tailored for **${userNeeds.currentStage}**)` : "";
-        const replyText =
-          targetCategory === "business"
-            ? `Here is a focused startup action plan${contextTag} for **"${trimmed}"**:
-• **Step 1 (48-Hour Validation):** Interview 5 target customers before writing code or buying inventory.
-• **Step 2 (Core Offer):** Package a single high-value starter offer with clear pricing.
-• **Step 3 (Traction Channel):** Pick 1 repeatable acquisition channel and track weekly conversions.`
-            : targetCategory === "self_dev"
-            ? `Let's break **"${trimmed}"** into calm, manageable steps${contextTag}:
-• **2-Minute Rule:** Shrink today's starting action to just 2 minutes so friction disappears.
-• **Single-Task Block:** Set a 25-minute distraction-free timer on your #1 priority.
-• **Evening Review:** Write down 1 small win before sleeping to reinforce momentum.`
-            : `Great question on **"${trimmed}"**${contextTag}! Here is your structured Pathwise roadmap:
-• **Foundation (Weeks 1–2):** Master core concepts and build 1 small hands-on mini-project.
-• **Skill Proof (Weeks 3–4):** Document your work clearly on GitHub/LinkedIn and take the Aptitude & IQ Test.
-• **Next Milestone:** Would you like me to break this down into a day-by-day study schedule?`;
-
-        setMessages((prev) => [...prev, { role: "assistant", text: replyText }]);
-        awardXp(15);
-        setSending(false);
-        if (shouldSpeak) {
-          setVoiceStatus(`${mentorName} is speaking...`);
-          speakAvatarReply(replyText);
-        }
-      }, 650);
-      return;
-    }
-
-    try {
-      const res = await fetch(`${API_URL}/api/chat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          message: trimmed,
-          category: targetCategory,
-          session_id: activeSessionId,
-          user_context: userNeeds || undefined,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Could not get AI response");
-
-      setActiveSessionId(data.session_id);
-      setMessages((prev) => [...prev, { role: "assistant", text: data.reply }]);
-      awardXp(15);
-      if (shouldSpeak) {
-        setVoiceStatus(`${mentorName} is speaking...`);
-        speakAvatarReply(data.reply);
-      } else {
-        setVoiceStatus("");
-      }
-
-      const [histRes, statsRes] = await Promise.all([
-        fetch(`${API_URL}/api/sessions`, { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(`${API_URL}/api/stats`, { headers: { Authorization: `Bearer ${token}` } }),
-      ]);
-      if (histRes.ok) setHistory(await histRes.json());
-      if (statsRes.ok) {
-        const s = await statsRes.json();
-        setStats((prev) => ({
-          ...prev,
-          total_sessions: s.total_sessions ?? prev.total_sessions,
-          total_messages: s.total_messages ?? prev.total_messages,
-        }));
-      }
-    } catch (err) {
-      setChatError(err.message);
-      setVoiceStatus("");
-    } finally {
-      setSending(false);
-    }
-  };
-
-  sendMessageRef.current = sendMessage;
-
-  const loadPastSession = (sess) => {
-    stopSpeech();
-    stopListening();
-    setActiveSessionId(sess.id);
-    setCategory(sess.category);
-    setMessages(sess.messages || []);
-    setChatError("");
-    setActivePage("workspace");
-    try {
-      if (user?.email && !isDemoMode) {
-        localStorage.setItem(`pathwise_last_session_${user.email}`, JSON.stringify(sess));
-      }
-    } catch {}
-  };
-
-  const deleteSession = async (e, sessId) => {
-    e.stopPropagation();
-    try {
-      const res = await fetch(`${API_URL}/api/sessions/${sessId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        setHistory((prev) => prev.filter((item) => item.id !== sessId));
-        if (activeSessionId === sessId) {
-          setActiveSessionId(null);
-          setMessages([]);
-        }
-        try {
-          if (user?.email) {
-            const storageKey = `pathwise_last_session_${user.email}`;
-            const saved = localStorage.getItem(storageKey);
-            if (saved && JSON.parse(saved).id === sessId) {
-              localStorage.removeItem(storageKey);
-            }
-          }
-        } catch {}
-      }
-    } catch {}
-  };
-
-  const openPage = (pageId) => {
-    setActivePage(pageId);
-    setNavMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <>
+    <div className={`pw-app-root ${darkMode ? "pw-dark" : ""}`}>
+      {/* Embedded CSS guarantees full styling even if external App.css fails to load */}
+      <style>{EMBEDDED_STYLES}</style>
       <style>{`
-        *, *::before, *::after {
-          box-sizing: border-box;
-        }
-        html, body, #root {
-          max-width: 100vw;
-          overflow-x: hidden;
-        }
-        .pw-fit-shell {
-          min-height: 100vh;
-          display: flex;
-          flex-direction: column;
-          width: 100%;
-          overflow-x: hidden;
-        }
-        .pw-fit-main {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          width: 100%;
-        }
-        .pw-clean-scroll::-webkit-scrollbar {
-          display: none;
-        }
-        .pw-clean-scroll {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        .pw-card-hover {
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
-        .pw-card-hover:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 18px 38px rgba(75, 29, 44, 0.14);
-          border-color: #d8a657 !important;
-        }
-        .pw-pillar-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 18px;
-          padding: 18px 22px;
-          border-radius: 18px;
-          background: #ffffff;
-          border: 1.5px solid rgba(120, 54, 75, 0.18);
-          transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-        }
-        .pw-pillar-row:hover {
-          transform: translateX(6px);
-          border-color: #d8a657;
-          box-shadow: 0 12px 28px rgba(75, 29, 44, 0.1);
-        }
-        .pw-workspace-grid {
-          display: grid;
-          grid-template-columns: 250px minmax(0, 1fr);
-          gap: 18px;
-          align-items: stretch;
-        }
-        @media (max-width: 860px) {
+        @media (max-width: 820px) {
           .pw-workspace-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: 1fr !important;
           }
-          .pw-pillar-row {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-        }
-        .pw-theme-dark {
-          background-color: #180c11 !important;
-          color: #f4ebe8 !important;
-        }
-        .pw-theme-dark .card,
-        .pw-theme-dark .surface-card,
-        .pw-theme-dark .panel-card,
-        .pw-theme-dark .pw-pillar-row {
-          background-color: #24131a !important;
-          color: #f4ebe8 !important;
-          border-color: rgba(246, 219, 167, 0.22) !important;
-        }
-        .pw-theme-dark .muted,
-        .pw-theme-dark .subtle {
-          color: #cbb5bc !important;
-        }
-        .pw-theme-dark h1,
-        .pw-theme-dark h2,
-        .pw-theme-dark h3,
-        .pw-theme-dark h4 {
-          color: #f8e3ba !important;
         }
       `}</style>
 
-      <div className={`app-shell pw-fit-shell ${theme === "dark" ? "pw-theme-dark" : ""}`}>
-        {/* TOP NAVIGATION BAR */}
-        <header className="topbar" style={{ position: "sticky", top: 0, zIndex: 100 }}>
-          <div className="container nav-inner" style={{ maxWidth: "1200px", margin: "0 auto", padding: "12px 20px" }}>
-            <a
-              href="#top"
-              className="brand"
-              onClick={(e) => {
-                e.preventDefault();
-                openPage("home");
-              }}
-            >
-              <span className="brand-mark">P</span>
-              <span className="brand-name">Pathwise</span>
-            </a>
+      <HeaderBar
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        onOpenDrawer={() => setDrawerOpen(true)}
+        onOpenOnboarding={() => setShowOnboarding(true)}
+        darkMode={darkMode}
+        onToggleDark={() => setDarkMode((d) => !d)}
+        xp={xp}
+      />
 
-            <nav className="nav-links" aria-label="Main navigation">
-              {[
-                { id: "home", label: "Home" },
-                { id: "workspace", label: "AI Workspace" },
-                { id: "tools", label: "11 Tools" },
-                { id: "mentors", label: "Ava & Ethan" },
-                { id: "guide", label: "FAQ & Stories" },
-              ].map((nav) => (
-                <button
-                  key={nav.id}
-                  type="button"
-                  onClick={() => openPage(nav.id)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    fontWeight: activePage === nav.id ? 700 : 500,
-                    color: activePage === nav.id ? "#78364b" : "inherit",
-                    borderBottom: activePage === nav.id ? "2px solid #78364b" : "2px solid transparent",
-                    padding: "4px 2px",
-                  }}
-                >
-                  {nav.label}
-                </button>
-              ))}
-            </nav>
+      <SideDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        activeMentor={activeMentor}
+        onSelectMentor={setActiveMentor}
+        userNeeds={userNeeds}
+        onOpenOnboarding={() => setShowOnboarding(true)}
+        xp={xp}
+      />
 
-            <div className="nav-actions" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                title="Quick Command Search (Ctrl + K)"
-                style={{
-                  background: theme === "dark" ? "#2f1922" : "#f7eef0",
-                  border: "1px solid rgba(120, 54, 75, 0.24)",
-                  color: theme === "dark" ? "#f6dba7" : "#78364b",
-                  borderRadius: "10px",
-                  padding: "6px 10px",
-                  fontSize: "0.78rem",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                ⌘K
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                title="Switch Color Theme"
-                style={{
-                  background: theme === "dark" ? "#2f1922" : "#f7eef0",
-                  border: "1px solid rgba(120, 54, 75, 0.24)",
-                  color: theme === "dark" ? "#f6dba7" : "#78364b",
-                  borderRadius: "10px",
-                  padding: "6px 10px",
-                  fontSize: "0.82rem",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                {theme === "dark" ? "☀️" : "🌙"}
-              </button>
-
-              {user ? (
-                <button type="button" onClick={() => openPage("workspace")} className="btn btn-primary btn-sm">
-                  Workspace ({stats.xp} XP)
-                </button>
-              ) : (
-                <button type="button" onClick={() => enterDemoMode("career")} className="btn btn-primary btn-sm">
-                  Try Live Demo
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setNavMenuOpen(true)}
-                aria-label="Open side menu"
-                style={{
-                  background: "#4b1d2c",
-                  color: "#f6dba7",
-                  border: "1px solid #d8a657",
-                  borderRadius: "10px",
-                  padding: "6px 11px",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                ☰
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* SLIDE-OUT SIDE NAVIGATION DRAWER */}
-        {navMenuOpen && (
-          <div
-            onClick={() => setNavMenuOpen(false)}
-            style={{
-              position: "fixed",
-              inset: 0,
-              background: "rgba(32, 10, 18, 0.55)",
-              backdropFilter: "blur(4px)",
-              zIndex: 9990,
-              display: "flex",
-              justifyContent: "flex-end",
-            }}
-          >
-            <aside
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                width: "300px",
-                maxWidth: "85vw",
-                height: "100%",
-                background: "#fcf8f6",
-                borderLeft: "2px solid #d8a657",
-                padding: "24px 20px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                color: "#2b2124",
-              }}
-            >
-              <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "22px" }}>
-                  <strong style={{ fontSize: "1.1rem", color: "#4b1d2c" }}>Pathwise Navigation</strong>
-                  <button
-                    type="button"
-                    onClick={() => setNavMenuOpen(false)}
-                    style={{
-                      width: "32px",
-                      height: "32px",
-                      borderRadius: "50%",
-                      border: "1px solid #dccad0",
-                      background: "#fff",
-                      color: "#78364b",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    ×
-                  </button>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  {[
-                    { id: "home", label: "Home Overview" },
-                    { id: "workspace", label: "AI Counseling Workspace" },
-                    { id: "tools", label: "11 Interactive Tools & IQ Test" },
-                    { id: "mentors", label: "Live Voice Avatars (Ava & Ethan)" },
-                    { id: "guide", label: "Success Stories & FAQs" },
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => openPage(item.id)}
-                      style={{
-                        textAlign: "left",
-                        padding: "12px 14px",
-                        borderRadius: "12px",
-                        border: activePage === item.id ? "1.5px solid #78364b" : "1px solid transparent",
-                        background: activePage === item.id ? "#f6eaed" : "#ffffff",
-                        color: "#4b1d2c",
-                        fontWeight: activePage === item.id ? 700 : 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-
-                {userNeeds && (
-                  <div
-                    style={{
-                      marginTop: "18px",
-                      padding: "12px 14px",
-                      borderRadius: "14px",
-                      background: "#fdf4e7",
-                      border: "1px solid #d8a657",
-                      fontSize: "0.8rem",
-                    }}
-                  >
-                    <div style={{ fontWeight: 700, color: "#4b1d2c", marginBottom: "4px" }}>Your Onboarding Profile</div>
-                    <div style={{ color: "#5c4d52" }}>Goal: {userNeeds.primaryGoal}</div>
-                    <div style={{ color: "#5c4d52" }}>Stage: {userNeeds.currentStage}</div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNavMenuOpen(false);
-                        setShowOnboarding(true);
-                      }}
-                      style={{
-                        marginTop: "8px",
-                        background: "none",
-                        border: "none",
-                        padding: 0,
-                        color: "#78364b",
-                        fontWeight: 700,
-                        textDecoration: "underline",
-                        cursor: "pointer",
-                        fontSize: "0.78rem",
-                      }}
-                    >
-                      Update Preferences
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNavMenuOpen(false);
-                    setShowOnboarding(true);
-                  }}
-                  className="btn btn-outline"
-                  style={{ width: "100%" }}
-                >
-                  Personalize in 3 Questions
-                </button>
-                {user ? (
-                  <button type="button" onClick={logout} className="btn btn-primary" style={{ width: "100%" }}>
-                    Log Out ({user.name})
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNavMenuOpen(false);
-                      enterDemoMode("career");
-                    }}
-                    className="btn btn-primary"
-                    style={{ width: "100%" }}
-                  >
-                    Launch Demo Workspace
-                  </button>
-                )}
-              </div>
-            </aside>
-          </div>
+      <main className="pw-main-fit">
+        {activePage === "home" && (
+          <HomePage
+            onNavigate={handleNavigate}
+            onSelectCategory={setActiveCategory}
+            onOpenOnboarding={() => setShowOnboarding(true)}
+            userNeeds={userNeeds}
+          />
         )}
 
-        <main id="top" className="pw-fit-main">
-          {/* PAGE 1: HOME OVERVIEW (FIT-TO-SCREEN + STRUCTURED VARIETY) */}
-          {activePage === "home" && (
-            <>
-              <section className="hero" style={{ padding: "28px 0 22px" }}>
-                <div className="container hero-grid" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px", alignItems: "center", gap: "28px" }}>
-                  <div>
-                    <span className="eyebrow">AI Career, Startup &amp; Mindset Counseling</span>
-                    <h1 className="hero-title" style={{ fontSize: "clamp(1.9rem, 3.2vw, 2.75rem)", lineHeight: 1.15, margin: "10px 0 12px" }}>
-                      Turn big decisions into a calm, step-by-step roadmap.
-                    </h1>
-                    <p className="hero-subtitle" style={{ fontSize: "0.98rem", marginBottom: "18px" }}>
-                      1-on-1 guidance with AI mentors <strong>Ava</strong> &amp; <strong>Ethan</strong>, an interactive Aptitude &amp; IQ Assessment, and 11 structured planning tools for students and early-stage founders.
-                    </p>
+        {activePage === "workspace" && (
+          <WorkspacePage
+            activeCategory={activeCategory}
+            onSelectCategory={setActiveCategory}
+            activeMentor={activeMentor}
+            onSelectMentor={setActiveMentor}
+            messages={messages}
+            onSendMessage={handleSendMessage}
+            loading={loading}
+            userNeeds={userNeeds}
+            onClearChat={handleClearChat}
+          />
+        )}
 
-                    <div className="hero-cta" style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                      <button type="button" onClick={() => openPage("workspace")} className="btn btn-primary">
-                        Open AI Workspace →
-                      </button>
-                      <button type="button" onClick={() => openPage("tools")} className="btn btn-outline">
-                        Explore 11 Tools &amp; IQ Test
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowOnboarding(true)}
-                        style={{
-                          background: "#fdf4e7",
-                          border: "1.5px solid #d8a657",
-                          color: "#4b1d2c",
-                          borderRadius: "14px",
-                          padding: "10px 16px",
-                          fontWeight: 700,
-                          cursor: "pointer",
-                        }}
-                      >
-                        Personalize My Path ✨
-                      </button>
-                    </div>
-                  </div>
+        {activePage === "tools" && (
+          <ToolsDirectoryPage onOpenTool={(tool) => setActiveTool(tool)} />
+        )}
 
-                  {/* VISUAL 3-STEP FLOW DIAGRAM */}
-                  <div
-                    className="card"
-                    style={{
-                      background: "linear-gradient(155deg, #4b1d2c 0%, #2c0f19 100%)",
-                      color: "#fff8f0",
-                      border: "1.5px solid #d8a657",
-                      borderRadius: "22px",
-                      padding: "22px",
-                    }}
-                  >
-                    <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#f6dba7", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "6px" }}>
-                      How Pathwise Works
-                    </div>
-                    <h3 style={{ margin: "0 0 14px", fontSize: "1.15rem", color: "#ffffff" }}>
-                      From Confusion to Action in 3 Steps
-                    </h3>
+        {activePage === "insights" && (
+          <InsightsPage onNavigate={handleNavigate} />
+        )}
+      </main>
 
-                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                      {[
-                        { num: "01", title: "Choose Your Counseling Pillar", desc: "Student Career, Business Startup, or Self-Development." },
-                        { num: "02", title: "Diagnose with Interactive Tools", desc: "Take the Aptitude & IQ Test, Skill Gap Analyzer, or Idea Validator." },
-                        { num: "03", title: "Talk Live with Ava or Ethan", desc: "Voice or text mentorship with saved roadmaps & XP milestones." },
-                      ].map((step) => (
-                        <div
-                          key={step.num}
-                          style={{
-                            display: "flex",
-                            gap: "12px",
-                            alignItems: "flex-start",
-                            padding: "10px 12px",
-                            borderRadius: "12px",
-                            background: "rgba(255, 255, 255, 0.06)",
-                            border: "1px solid rgba(246, 219, 167, 0.22)",
-                          }}
-                        >
-                          <span
-                            style={{
-                              background: "#d8a657",
-                              color: "#2c0f19",
-                              fontWeight: 800,
-                              fontSize: "0.75rem",
-                              padding: "4px 8px",
-                              borderRadius: "8px",
-                            }}
-                          >
-                            {step.num}
-                          </span>
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "#f8e3ba" }}>{step.title}</div>
-                            <div style={{ fontSize: "0.78rem", color: "#ebd8dc", marginTop: "1px" }}>{step.desc}</div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </section>
+      <footer
+        style={{
+          borderTop: "1px solid rgba(120,54,75,0.16)",
+          padding: "16px 20px",
+          textAlign: "center",
+          fontSize: "0.8rem",
+          color: "#6e5a60",
+        }}
+      >
+        Pathwise AI Guidance &amp; Growth Platform • Mentors: Ava &amp; Ethan • Built for Students &amp; Early Founders
+      </footer>
 
-              {/* VARIED STRUCTURED HORIZONTAL TRACK STRIPS (REPLACES UNIFORM REPETITIVE CARDS) */}
-              <section className="section" style={{ padding: "14px 0 32px" }}>
-                <div className="container" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "10px", marginBottom: "16px" }}>
-                    <div>
-                      <span className="eyebrow">Three Counseling Pillars</span>
-                      <h2 style={{ margin: "4px 0 0", fontSize: "1.45rem" }}>Dedicated guidance for every stage of growth</h2>
-                    </div>
-                    <button type="button" onClick={() => openPage("mentors")} className="btn btn-outline btn-sm">
-                      Meet Ava &amp; Ethan →
-                    </button>
-                  </div>
+      <OnboardingModal
+        open={showOnboarding}
+        onComplete={handleOnboardingComplete}
+        onClose={() => setShowOnboarding(false)}
+      />
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                    {CATEGORIES.map((cat) => (
-                      <div key={cat.id} className="pw-pillar-row">
-                        <div style={{ display: "flex", alignItems: "center", gap: "14px", flex: 1 }}>
-                          <span className="icon-box" style={{ flexShrink: 0 }}>
-                            <Icon name={cat.icon} />
-                          </span>
-                          <div>
-                            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                              <strong style={{ fontSize: "1.05rem", color: "#4b1d2c" }}>{cat.title}</strong>
-                              <span className="pill">{cat.badge}</span>
-                            </div>
-                            <p className="muted" style={{ margin: "4px 0 0", fontSize: "0.88rem" }}>
-                              {cat.summary}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!user) enterDemoMode(cat.id);
-                            else openChatWithCategory(cat.id, "text");
-                          }}
-                          className="btn btn-primary btn-sm"
-                          style={{ whiteSpace: "nowrap" }}
-                        >
-                          Start {cat.badge} →
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            </>
-          )}
-
-          {/* PAGE 2: AI COUNSELING WORKSPACE (FIT-TO-SCREEN) */}
-          {activePage === "workspace" && (
-            <section id="workspace" className="section" style={{ padding: "22px 0" }}>
-              <div className="container" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px" }}>
-                {!user ? (
-                  <div style={{ maxWidth: "460px", margin: "0 auto" }}>
-                    <div className="card" style={{ padding: "24px", border: "1.5px solid #d8a657" }}>
-                      <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAuthTab("login");
-                            setAuthError("");
-                          }}
-                          className={`btn ${authTab === "login" ? "btn-primary" : "btn-outline"}`}
-                          style={{ flex: 1 }}
-                        >
-                          Log In
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAuthTab("signup");
-                            setAuthError("");
-                          }}
-                          className={`btn ${authTab === "signup" ? "btn-primary" : "btn-outline"}`}
-                          style={{ flex: 1 }}
-                        >
-                          Create Account
-                        </button>
-                      </div>
-
-                      <h2 style={{ margin: "0 0 6px", fontSize: "1.35rem" }}>
-                        {authTab === "login" ? "Welcome back to Pathwise" : "Create your Pathwise account"}
-                      </h2>
-                      <p className="muted" style={{ fontSize: "0.86rem", marginBottom: "16px" }}>
-                        {authTab === "signup"
-                          ? "Sign up to unlock your personalized 3-question setup and save sessions."
-                          : "Access your saved roadmaps, aptitude results, and AI mentors."}
-                      </p>
-
-                      {authError && (
-                        <div style={{ background: "#fdf1f3", color: "#9c2b43", padding: "10px 12px", borderRadius: "10px", fontSize: "0.84rem", marginBottom: "12px" }}>
-                          {authError}
-                        </div>
-                      )}
-
-                      <form onSubmit={handleAuthSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                        {authTab === "signup" && (
-                          <input
-                            type="text"
-                            required
-                            placeholder="Your Full Name"
-                            value={authName}
-                            onChange={(e) => setAuthName(e.target.value)}
-                            className="input"
-                          />
-                        )}
-                        <input
-                          type="email"
-                          required
-                          placeholder="Email Address"
-                          value={authEmail}
-                          onChange={(e) => setAuthEmail(e.target.value)}
-                          className="input"
-                        />
-                        <input
-                          type="password"
-                          required
-                          placeholder="Password"
-                          value={authPassword}
-                          onChange={(e) => setAuthPassword(e.target.value)}
-                          className="input"
-                        />
-
-                        <button type="submit" disabled={authLoading} className="btn btn-primary" style={{ width: "100%", marginTop: "4px" }}>
-                          {authLoading ? "Please wait..." : authTab === "signup" ? "Sign Up & Personalize →" : "Log In →"}
-                        </button>
-                      </form>
-
-                      <div style={{ textAlign: "center", marginTop: "14px", paddingTop: "12px", borderTop: "1px solid #eee1e4" }}>
-                        <p className="muted" style={{ fontSize: "0.8rem", marginBottom: "8px" }}>
-                          Want to test without creating an account first?
-                        </p>
-                        <button type="button" onClick={() => enterDemoMode("career")} className="btn btn-outline" style={{ width: "100%" }}>
-                          Enter Instant Guest Demo Workspace
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="pw-workspace-grid">
-                    {/* SIDEBAR */}
-                    <aside className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                      <div>
-                        <div style={{ marginBottom: "12px" }}>
-                          <div style={{ fontWeight: 700, fontSize: "0.98rem", color: "#4b1d2c" }}>{user.name}</div>
-                          <div style={{ fontSize: "0.76rem", color: "#78364b", fontWeight: 600 }}>
-                            {stats.level} • {stats.xp} XP
-                          </div>
-                        </div>
-
-                        {userNeeds && (
-                          <div style={{ background: "#fdf4e7", border: "1px solid #d8a657", borderRadius: "12px", padding: "9px 10px", fontSize: "0.75rem", marginBottom: "12px", color: "#4b1d2c" }}>
-                            <strong>Focus:</strong> {userNeeds.primaryGoal}
-                            <div style={{ color: "#66585c", marginTop: "2px" }}>{userNeeds.currentStage}</div>
-                          </div>
-                        )}
-
-                        <button type="button" onClick={() => startNewChat(category)} className="btn btn-primary" style={{ width: "100%", marginBottom: "12px" }}>
-                          + New Counseling Chat
-                        </button>
-
-                        <div style={{ fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", color: "#78364b", marginBottom: "8px" }}>
-                          Recent Sessions
-                        </div>
-
-                        {history.length === 0 ? (
-                          <p className="muted" style={{ fontSize: "0.78rem" }}>
-                            Your saved conversations will appear here.
-                          </p>
-                        ) : (
-                          <div style={{ display: "flex", flexDirection: "column", gap: "6px", maxHeight: "230px", overflowY: "auto" }}>
-                            {history.map((sess) => (
-                              <div
-                                key={sess.id}
-                                onClick={() => loadPastSession(sess)}
-                                style={{
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                  alignItems: "center",
-                                  padding: "8px 10px",
-                                  borderRadius: "10px",
-                                  background: activeSessionId === sess.id ? "#f6eaed" : "#faf6f7",
-                                  border: activeSessionId === sess.id ? "1px solid #78364b" : "1px solid transparent",
-                                  cursor: "pointer",
-                                  fontSize: "0.78rem",
-                                }}
-                              >
-                                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "165px" }}>
-                                  {sess.title || sess.category}
-                                </span>
-                                {!isDemoMode && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => deleteSession(e, sess.id)}
-                                    style={{ background: "none", border: "none", color: "#9c2b43", cursor: "pointer", fontWeight: 700 }}
-                                  >
-                                    ×
-                                  </button>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      <button type="button" onClick={logout} className="btn btn-outline" style={{ width: "100%", marginTop: "14px", fontSize: "0.78rem" }}>
-                        Sign Out
-                      </button>
-                    </aside>
-
-                    {/* MAIN CHAT & LIVE AVATAR PANEL */}
-                    <div ref={workspaceCardRef} className="card" style={{ padding: "18px", display: "flex", flexDirection: "column", height: "calc(100vh - 140px)", minHeight: "480px", maxHeight: "640px" }}>
-                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px", paddingBottom: "12px", borderBottom: "1px solid #eee1e4", marginBottom: "12px" }}>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                          {CATEGORIES.map((c) => (
-                            <button
-                              key={c.id}
-                              type="button"
-                              onClick={() => setCategory(c.id)}
-                              style={{
-                                padding: "6px 12px",
-                                borderRadius: "999px",
-                                border: category === c.id ? "1.5px solid #4b1d2c" : "1px solid #dccad0",
-                                background: category === c.id ? "#4b1d2c" : "#ffffff",
-                                color: category === c.id ? "#f6dba7" : "#4b1d2c",
-                                fontWeight: 700,
-                                fontSize: "0.78rem",
-                                cursor: "pointer",
-                              }}
-                            >
-                              {c.badge}
-                            </button>
-                          ))}
-                        </div>
-
-                        <div style={{ display: "flex", gap: "6px" }}>
-                          <button
-                            type="button"
-                            onClick={() => handleModeSwitch("text")}
-                            style={{
-                              padding: "6px 11px",
-                              borderRadius: "10px",
-                              border: "1px solid #78364b",
-                              background: chatMode === "text" ? "#78364b" : "#fff",
-                              color: chatMode === "text" ? "#fff" : "#78364b",
-                              fontWeight: 600,
-                              fontSize: "0.78rem",
-                              cursor: "pointer",
-                            }}
-                          >
-                            Text Chat
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleModeSwitch("avatar")}
-                            style={{
-                              padding: "6px 11px",
-                              borderRadius: "10px",
-                              border: "1px solid #78364b",
-                              background: chatMode === "avatar" ? "#78364b" : "#fff",
-                              color: chatMode === "avatar" ? "#fff" : "#78364b",
-                              fontWeight: 600,
-                              fontSize: "0.78rem",
-                              cursor: "pointer",
-                            }}
-                          >
-                            Live Voice Avatar
-                          </button>
-                        </div>
-                      </div>
-
-                      {chatMode === "avatar" && (
-                        <div
-                          style={{
-                            background: "linear-gradient(145deg, #4b1d2c 0%, #2a0e18 100%)",
-                            borderRadius: "16px",
-                            padding: "14px",
-                            marginBottom: "12px",
-                            color: "#fff8f0",
-                            textAlign: "center",
-                            border: "1px solid #d8a657",
-                          }}
-                        >
-                          <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "8px" }}>
-                            <button
-                              type="button"
-                              onClick={() => handleGenderSwitch("female")}
-                              style={{
-                                padding: "4px 13px",
-                                borderRadius: "999px",
-                                border: "1px solid #f6dba7",
-                                background: avatarGender === "female" ? "#f6dba7" : "transparent",
-                                color: avatarGender === "female" ? "#2a0e18" : "#f6dba7",
-                                fontWeight: 700,
-                                fontSize: "0.76rem",
-                                cursor: "pointer",
-                              }}
-                            >
-                              Ava (Female Mentor)
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleGenderSwitch("male")}
-                              style={{
-                                padding: "4px 13px",
-                                borderRadius: "999px",
-                                border: "1px solid #f6dba7",
-                                background: avatarGender === "male" ? "#f6dba7" : "transparent",
-                                color: avatarGender === "male" ? "#2a0e18" : "#f6dba7",
-                                fontWeight: 700,
-                                fontSize: "0.76rem",
-                                cursor: "pointer",
-                              }}
-                            >
-                              Ethan (Male Mentor)
-                            </button>
-                          </div>
-
-                          <LiveAvatarMentorVisual gender={avatarGender} isSpeaking={isSpeaking} isListening={isListening} isThinking={sending} />
-
-                          <div style={{ fontSize: "0.82rem", color: "#f6dba7", marginBottom: "8px" }}>
-                            {voiceStatus || `Ready to talk 1-on-1 with ${mentorName}`}
-                          </div>
-
-                          <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
-                            <button
-                              type="button"
-                              onClick={startVoiceInput}
-                              style={{
-                                background: isListening ? "#d94b64" : "#f6dba7",
-                                color: isListening ? "#fff" : "#2a0e18",
-                                border: "none",
-                                borderRadius: "999px",
-                                padding: "8px 16px",
-                                fontWeight: 700,
-                                fontSize: "0.82rem",
-                                cursor: "pointer",
-                              }}
-                            >
-                              {isListening ? "⏹ Stop Listening" : `🎙 Speak to ${mentorName}`}
-                            </button>
-                            {isSpeaking && (
-                              <button
-                                type="button"
-                                onClick={stopSpeech}
-                                style={{
-                                  background: "rgba(255,255,255,0.14)",
-                                  color: "#fff",
-                                  border: "1px solid rgba(255,255,255,0.3)",
-                                  borderRadius: "999px",
-                                  padding: "8px 13px",
-                                  fontSize: "0.8rem",
-                                  cursor: "pointer",
-                                }}
-                              >
-                                Mute Voice
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      <SmartScrollArea scrollRef={chatMessagesContainerRef} style={{ paddingRight: "6px" }}>
-                        {messages.length === 0 ? (
-                          <div style={{ padding: "20px 12px", textAlign: "center" }}>
-                            <h4 style={{ margin: "0 0 6px", color: "#4b1d2c" }}>{activeCategory.title}</h4>
-                            <p className="muted" style={{ fontSize: "0.86rem", marginBottom: "12px" }}>
-                              Pick a starter prompt below or type your own question:
-                            </p>
-                            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px" }}>
-                              {activeCategory.chips.map((chip) => (
-                                <button
-                                  key={chip}
-                                  type="button"
-                                  onClick={() => sendMessage(chip)}
-                                  style={{
-                                    background: "#f6eaed",
-                                    border: "1px solid rgba(120, 54, 75, 0.25)",
-                                    color: "#4b1d2c",
-                                    borderRadius: "999px",
-                                    padding: "7px 14px",
-                                    fontSize: "0.8rem",
-                                    fontWeight: 600,
-                                    cursor: "pointer",
-                                  }}
-                                >
-                                  {chip}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        ) : (
-                          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                            {messages.map((m, idx) => (
-                              <div
-                                key={idx}
-                                style={{
-                                  alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                                  maxWidth: "82%",
-                                  padding: "11px 14px",
-                                  borderRadius: "16px",
-                                  background: m.role === "user" ? "#4b1d2c" : "#f8f1f3",
-                                  color: m.role === "user" ? "#fff8f0" : "#2b2124",
-                                  border: m.role === "user" ? "1px solid #d8a657" : "1px solid #eadbe0",
-                                  fontSize: "0.88rem",
-                                  lineHeight: 1.5,
-                                }}
-                              >
-                                <FormattedMessage text={m.text} />
-                              </div>
-                            ))}
-                            {sending && (
-                              <div style={{ alignSelf: "flex-start", padding: "9px 13px", borderRadius: "14px", background: "#f8f1f3", color: "#78364b", fontSize: "0.84rem", fontWeight: 600 }}>
-                                {mentorName} is thinking...
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </SmartScrollArea>
-
-                      {chatError && <div style={{ color: "#9c2b43", fontSize: "0.82rem", marginTop: "6px" }}>{chatError}</div>}
-
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          sendMessage();
-                        }}
-                        style={{ display: "flex", gap: "8px", marginTop: "12px", paddingTop: "10px", borderTop: "1px solid #eee1e4" }}
-                      >
-                        <input
-                          type="text"
-                          value={input}
-                          onChange={(e) => setInput(e.target.value)}
-                          placeholder={`Ask ${mentorName} about ${activeCategory.badge.toLowerCase()}...`}
-                          className="input"
-                          style={{ flex: 1 }}
-                        />
-                        <button type="submit" disabled={sending || !input.trim()} className="btn btn-primary">
-                          Send
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* PAGE 3: 11 INTERACTIVE TOOLS & APTITUDE TEST */}
-          {activePage === "tools" && (
-            <section className="section" style={{ padding: "26px 0" }}>
-              <div className="container" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px" }}>
-                <div className="section-head" style={{ marginBottom: "20px" }}>
-                  <span className="eyebrow">Interactive Diagnostics &amp; Planners</span>
-                  <h2 style={{ margin: "4px 0 0" }}>11 Specialized AI Tools &amp; Aptitude Assessment</h2>
-                </div>
-
-                {[
-                  { heading: "Student & Career Tools", catId: "career", items: CAREER_TOOLS },
-                  { heading: "Business & Startup Tools", catId: "business", items: BUSINESS_TOOLS },
-                  { heading: "Self-Development & Mindset Tools", catId: "self_dev", items: SELF_DEV_TOOLS },
-                ].map((group) => (
-                  <div key={group.catId} style={{ marginBottom: "28px" }}>
-                    <h3 style={{ marginBottom: "12px", color: "#4b1d2c", fontSize: "1.12rem" }}>{group.heading}</h3>
-                    <div className="grid-3">
-                      {group.items.map((tool) => (
-                        <article key={tool.id} className="card pw-card-hover" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "18px" }}>
-                          <div>
-                            <span className="pill" style={{ marginBottom: "8px", display: "inline-block" }}>
-                              {tool.badge}
-                            </span>
-                            <h4 style={{ margin: "0 0 6px" }}>{tool.title}</h4>
-                            <p className="muted" style={{ fontSize: "0.84rem", marginBottom: "14px" }}>
-                              {tool.subtitle}
-                            </p>
-                          </div>
-                          <button type="button" onClick={() => jumpToTool(group.catId, tool)} className="btn btn-primary btn-sm" style={{ width: "100%" }}>
-                            {tool.buttonText} →
-                          </button>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* PAGE 4: AVA & ETHAN LIVE AVATARS */}
-          {activePage === "mentors" && (
-            <section className="section" style={{ padding: "26px 0" }}>
-              <div className="container" style={{ maxWidth: "1060px", margin: "0 auto", padding: "0 20px" }}>
-                <div className="section-head" style={{ marginBottom: "20px" }}>
-                  <span className="eyebrow">Voice &amp; Visual AI Mentors</span>
-                  <h2 style={{ margin: "4px 0 0" }}>Meet Ava &amp; Ethan</h2>
-                </div>
-
-                <div className="grid-2">
-                  {[
-                    {
-                      gender: "female",
-                      name: "Ava",
-                      role: "Academic, Career & Mindset Counselor",
-                      desc: "Warm, structured guidance for stream selection after 10th/12th, exam stress resets, and weekly study accountability.",
-                    },
-                    {
-                      gender: "male",
-                      name: "Ethan",
-                      role: "Startup Strategy & Technical Career Mentor",
-                      desc: "Direct, analytical feedback on startup validation, pricing models, coding roadmaps, and interview readiness.",
-                    },
-                  ].map((m) => (
-                    <article key={m.gender} className="card pw-card-hover" style={{ textAlign: "center", padding: "24px" }}>
-                      <div style={{ width: "130px", height: "130px", margin: "0 auto 12px", borderRadius: "50%", background: "#3c1522", border: "3px solid #d8a657", overflow: "hidden" }}>
-                        <AvatarCharacterSvg gender={m.gender} />
-                      </div>
-                      <h3 style={{ margin: "0 0 4px" }}>{m.name}</h3>
-                      <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#78364b", marginBottom: "8px" }}>{m.role}</div>
-                      <p className="muted" style={{ fontSize: "0.88rem", marginBottom: "16px" }}>
-                        {m.desc}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!user) enterDemoMode("career");
-                          openChatWithCategory("career", "avatar", m.gender);
-                        }}
-                        className="btn btn-primary"
-                      >
-                        Start Live Voice Session with {m.name} 🎙
-                      </button>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* PAGE 5: FAQ & STORIES */}
-          {activePage === "guide" && (
-            <section className="section" style={{ padding: "26px 0" }}>
-              <div className="container" style={{ maxWidth: "820px", margin: "0 auto", padding: "0 20px" }}>
-                <div className="section-head" style={{ marginBottom: "18px" }}>
-                  <span className="eyebrow">Community &amp; Answers</span>
-                  <h2 style={{ margin: "4px 0 0" }}>Student &amp; Founder Stories + FAQs</h2>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "26px" }}>
-                  <blockquote style={{ margin: 0, padding: "16px 20px", borderLeft: "4px solid #78364b", background: "#fcf8f6", borderRadius: "12px" }}>
-                    <p style={{ margin: "0 0 6px", fontWeight: 600, fontSize: "0.92rem" }}>
-                      "After Class 12, I was torn between pure coding and UI design. The Aptitude &amp; IQ Test plus Ava's 6-month roadmap gave me a clear weekly plan."
-                    </p>
-                    <footer className="muted" style={{ fontSize: "0.8rem" }}>— First-Year Engineering Student</footer>
-                  </blockquote>
-
-                  <blockquote style={{ margin: 0, padding: "16px 20px", borderLeft: "4px solid #d8a657", background: "#fcf8f6", borderRadius: "12px" }}>
-                    <p style={{ margin: "0 0 6px", fontWeight: 600, fontSize: "0.92rem" }}>
-                      "We used the Pricing &amp; Break-Even Planner and Idea Validator before launching our handmade jewelry brand—it saved us from underpricing our first batch."
-                    </p>
-                    <footer className="muted" style={{ fontSize: "0.8rem" }}>— Early-Stage D2C Founders</footer>
-                  </blockquote>
-                </div>
-
-                <h3 style={{ marginBottom: "12px", fontSize: "1.15rem" }}>Frequently Asked Questions</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                  {[
-                    {
-                      q: "Can I try Pathwise without signing up?",
-                      a: "Yes. Click 'Try Live Demo' anywhere in the header to test all 3 counseling tracks, live voice avatars, and the 11 interactive tools immediately.",
-                    },
-                    {
-                      q: "How does the 3-question onboarding personalize my workspace?",
-                      a: "It records your primary goal, academic or founder stage, and biggest roadblock locally so Ava and Ethan tailor every recommendation to your exact context.",
-                    },
-                    {
-                      q: "Which browsers support Live Voice Avatar conversations?",
-                      a: "Text-to-speech works across modern browsers, while live microphone speech-to-text works best in Google Chrome and Microsoft Edge.",
-                    },
-                  ].map((item) => (
-                    <div key={item.q} style={{ padding: "14px 18px", borderRadius: "14px", border: "1px solid #e6d7db", background: "#ffffff" }}>
-                      <div style={{ fontWeight: 700, color: "#4b1d2c", marginBottom: "4px", fontSize: "0.94rem" }}>{item.q}</div>
-                      <div className="muted" style={{ fontSize: "0.86rem" }}>
-                        {item.a}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-        </main>
-
-        {/* FOOTER */}
-        <footer className="footer">
-          <div className="container footer-inner" style={{ maxWidth: "1200px", margin: "0 auto", padding: "14px 20px" }}>
-            <span>© {new Date().getFullYear()} Pathwise AI — Student, Startup &amp; Growth Counseling</span>
-            <span>Burgundy • Gold • Cream Edition</span>
-          </div>
-        </footer>
-
-        {/* MODALS */}
-        <OnboardingModal open={showOnboarding} onComplete={handleOnboardingComplete} onClose={() => setShowOnboarding(false)} />
-
-        <ToolWorkspaceModal
-          tool={activeTool}
-          categoryId={activeToolCategoryRef.current}
-          onClose={() => setActiveTool(null)}
-          onAwardXp={awardXp}
-          onRunAiPrompt={(catId, prompt) => {
-            if (!user) enterDemoMode(catId);
-            setActivePage("workspace");
-            setTimeout(() => sendMessage(prompt, false, catId), 120);
-          }}
-        />
-
-        <CommandPaletteModal
-          open={paletteOpen}
-          onClose={() => setPaletteOpen(false)}
-          onJumpCategory={(cat, mode, gender) => {
-            if (!user) enterDemoMode(cat);
-            else openChatWithCategory(cat, mode, gender || null);
-          }}
-          onJumpTool={jumpToTool}
-          onEnterDemo={enterDemoMode}
-          onToggleTheme={toggleTheme}
-          theme={theme}
-        />
-      </div>
-    </>
+      <ToolRunnerModal
+        tool={activeTool}
+        onClose={() => setActiveTool(null)}
+        onRunPrompt={handleSendMessage}
+        onEarnXp={handleEarnXp}
+      />
+    </div>
   );
 }
