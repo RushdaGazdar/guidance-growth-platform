@@ -6391,41 +6391,136 @@ const CARD_STYLES = [
 ];
 
 function Services({ onAuth, user, onOpenChat, onOpenServiceDetail }) {
+  const shortDescriptions = {
+    career:
+      "Calm, practical help for exam stress, study habits and choosing a course or career.",
+    business:
+      "1-on-1 step-by-step guidance from shop setup to launch, with a live action roadmap.",
+    self_dev:
+      "Build habits, resilience and direction, one small step at a time.",
+  };
+
   return (
     <section id="services" className="section">
       <div className="wrap">
         <div className="head">
-          <h2>Support for every stage of life</h2>
-          <p>Pick a counseling track to start your session or explore its tools.</p>
+          <h2>Three ways we can help</h2>
+          <p>Pick a counseling track to start your session or explore what's included.</p>
         </div>
-        <div className="cards">
-          {SERVICES.map((s) => (
+
+        <div
+          className="cards"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "24px",
+            alignItems: "stretch",
+          }}
+        >
+          {SERVICES.slice(0, 3).map((s) => (
             <article
-              key={s.title}
+              key={s.id || s.title}
               className="card pw-blend-card"
+              onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
               style={{
                 cursor: "pointer",
+                textAlign: "left",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                gap: "14px",
+                alignItems: "flex-start",
+                padding: "30px 28px",
+                borderRadius: "24px",
+                minHeight: "340px",
               }}
-              onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
             >
-              <div>
-                <div className="tile"><Icon name={s.icon} /></div>
-                <h3>{s.title}</h3>
-                <p style={{ marginBottom: 0 }}>{s.text}</p>
-              </div>
-              <div className="card-actions" onClick={(e) => e.stopPropagation()} style={{ marginTop: "6px" }}>
-                <button className="link" onClick={() => onOpenServiceDetail(s.id)}>
-                  Explore Track →
-                </button>
-                <button
-                  className="btn solid small"
-                  onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
+              <div style={{ width: "100%" }}>
+                <div
+                  className="tile"
+                  style={{
+                    width: "48px",
+                    height: "48px",
+                    borderRadius: "14px",
+                    background: "#78364b",
+                    color: "#f6dba7",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: "22px",
+                  }}
                 >
-                  Open Workspace
+                  <Icon name={s.icon} />
+                </div>
+
+                <h3
+                  style={{
+                    margin: "0 0 12px",
+                    fontSize: "1.28rem",
+                    lineHeight: 1.3,
+                    color: "#4b1d2c",
+                    fontWeight: 700,
+                  }}
+                >
+                  {s.title}
+                </h3>
+
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.93rem",
+                    lineHeight: 1.6,
+                    color: "#5f4d52",
+                  }}
+                >
+                  {shortDescriptions[s.id] || s.text}
+                </p>
+              </div>
+
+              <div
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  marginTop: "24px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  gap: "14px",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => onOpenServiceDetail(s.id)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    color: "#4b1d2c",
+                    fontSize: "0.9rem",
+                    fontWeight: 700,
+                    textDecoration: "underline",
+                    textUnderlineOffset: "4px",
+                    cursor: "pointer",
+                  }}
+                >
+                  See what's included
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
+                  style={{
+                    background: "#78364b",
+                    color: "#fff8f9",
+                    border: "none",
+                    borderRadius: "999px",
+                    padding: "11px 24px",
+                    fontSize: "0.9rem",
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                    cursor: "pointer",
+                    boxShadow: "0 6px 16px rgba(120, 54, 75, 0.22)",
+                  }}
+                >
+                  Get started
                 </button>
               </div>
             </article>
