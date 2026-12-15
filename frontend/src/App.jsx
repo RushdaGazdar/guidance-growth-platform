@@ -11,7 +11,7 @@ const getLevelFromXp = (xp) => {
 };
 
 /* ============================================================================
-   1. 3-QUESTION ONBOARDING MODAL (SAVES TO localStorage: pathwise_user_needs)
+   1. 3-QUESTION ONBOARDING MODAL FOR NEW USERS (SAVES TO pathwise_user_needs)
    ============================================================================ */
 function OnboardingModal({ open, onComplete, onClose }) {
   const [step, setStep] = useState(1);
@@ -20,9 +20,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
   const [biggestChallenge, setBiggestChallenge] = useState("");
 
   useEffect(() => {
-    if (open) {
-      setStep(1);
-    }
+    if (open) setStep(1);
   }, [open]);
 
   if (!open) return null;
@@ -46,7 +44,7 @@ function OnboardingModal({ open, onComplete, onClose }) {
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(38, 12, 22, 0.65)",
+        background: "rgba(38, 12, 22, 0.68)",
         backdropFilter: "blur(6px)",
         zIndex: 10000,
         display: "flex",
@@ -59,12 +57,14 @@ function OnboardingModal({ open, onComplete, onClose }) {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%",
-          maxWidth: "530px",
+          maxWidth: "520px",
+          maxHeight: "90vh",
+          overflowY: "auto",
           background: "#fcf8f6",
           borderRadius: "24px",
           border: "2px solid #d8a657",
-          boxShadow: "0 28px 64px rgba(43, 14, 24, 0.38)",
-          padding: "28px 30px",
+          boxShadow: "0 28px 64px rgba(43, 14, 24, 0.42)",
+          padding: "26px 28px",
           textAlign: "left",
           position: "relative",
           color: "#2b2124",
@@ -76,8 +76,8 @@ function OnboardingModal({ open, onComplete, onClose }) {
           aria-label="Close onboarding"
           style={{
             position: "absolute",
-            top: "16px",
-            right: "16px",
+            top: "14px",
+            right: "14px",
             width: "32px",
             height: "32px",
             borderRadius: "50%",
@@ -91,17 +91,17 @@ function OnboardingModal({ open, onComplete, onClose }) {
           ×
         </button>
 
-        <div style={{ marginBottom: "18px" }}>
+        <div style={{ marginBottom: "16px" }}>
           <div
             style={{
               display: "flex",
               justifyContent: "space-between",
-              fontSize: "0.75rem",
+              fontSize: "0.74rem",
               fontWeight: 700,
               color: "#78364b",
               textTransform: "uppercase",
               letterSpacing: "0.06em",
-              marginBottom: "7px",
+              marginBottom: "6px",
             }}
           >
             <span>Personalize Your Pathwise</span>
@@ -121,17 +121,17 @@ function OnboardingModal({ open, onComplete, onClose }) {
 
         {step === 1 && (
           <div>
-            <h3 style={{ margin: "0 0 6px", fontSize: "1.35rem", color: "#4b1d2c" }}>
+            <h3 style={{ margin: "0 0 6px", fontSize: "1.28rem", color: "#4b1d2c" }}>
               1. What brings you to Pathwise today?
             </h3>
-            <p style={{ margin: "0 0 16px", fontSize: "0.88rem", color: "#66585c" }}>
-              Choose your main focus so Ava &amp; Ethan can tailor your counseling workspace.
+            <p style={{ margin: "0 0 14px", fontSize: "0.86rem", color: "#66585c" }}>
+              Choose your primary focus so Ava &amp; Ethan can tailor your guidance.
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "9px", marginBottom: "18px" }}>
               {[
-                { label: "Student & Career Counseling", desc: "Stream selection after 10th/12th, Aptitude Test & study plans" },
-                { label: "Business & Startup Guidance", desc: "Validate ideas, pricing, break-even & customer strategy" },
-                { label: "Self-Development & Mindset", desc: "Build daily habits, confidence & calm exam/work focus" },
+                { label: "Student & Career Counseling", desc: "Stream selection after 10th/12th, Aptitude & IQ Test & roadmaps" },
+                { label: "Business & Startup Guidance", desc: "Idea validation, pricing, break-even & customer strategy" },
+                { label: "Self-Development & Mindset", desc: "Daily habits, confidence & calm exam/work focus" },
               ].map((opt) => {
                 const active = primaryGoal === opt.label;
                 return (
@@ -141,14 +141,14 @@ function OnboardingModal({ open, onComplete, onClose }) {
                     onClick={() => setPrimaryGoal(opt.label)}
                     style={{
                       textAlign: "left",
-                      padding: "13px 16px",
+                      padding: "12px 15px",
                       borderRadius: "14px",
                       border: active ? "2px solid #78364b" : "1px solid rgba(120, 54, 75, 0.2)",
                       background: active ? "#f6eaed" : "#ffffff",
                       cursor: "pointer",
                     }}
                   >
-                    <div style={{ fontWeight: 700, fontSize: "0.94rem", color: "#4b1d2c" }}>{opt.label}</div>
+                    <div style={{ fontWeight: 700, fontSize: "0.92rem", color: "#4b1d2c" }}>{opt.label}</div>
                     <div style={{ fontSize: "0.78rem", color: "#66585c", marginTop: "2px" }}>{opt.desc}</div>
                   </button>
                 );
@@ -177,13 +177,13 @@ function OnboardingModal({ open, onComplete, onClose }) {
 
         {step === 2 && (
           <div>
-            <h3 style={{ margin: "0 0 6px", fontSize: "1.35rem", color: "#4b1d2c" }}>
+            <h3 style={{ margin: "0 0 6px", fontSize: "1.28rem", color: "#4b1d2c" }}>
               2. Where are you in your journey right now?
             </h3>
-            <p style={{ margin: "0 0 16px", fontSize: "0.88rem", color: "#66585c" }}>
+            <p style={{ margin: "0 0 14px", fontSize: "0.86rem", color: "#66585c" }}>
               Select your current academic or professional stage.
             </p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "20px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "18px" }}>
               {[
                 "School (Class 9–12)",
                 "College / Undergraduate",
@@ -198,12 +198,12 @@ function OnboardingModal({ open, onComplete, onClose }) {
                     onClick={() => setCurrentStage(st)}
                     style={{
                       textAlign: "left",
-                      padding: "14px",
+                      padding: "13px",
                       borderRadius: "14px",
                       border: active ? "2px solid #78364b" : "1px solid rgba(120, 54, 75, 0.2)",
                       background: active ? "#f6eaed" : "#ffffff",
                       fontWeight: 600,
-                      fontSize: "0.88rem",
+                      fontSize: "0.86rem",
                       color: "#4b1d2c",
                       cursor: "pointer",
                     }}
@@ -251,13 +251,13 @@ function OnboardingModal({ open, onComplete, onClose }) {
 
         {step === 3 && (
           <div>
-            <h3 style={{ margin: "0 0 6px", fontSize: "1.35rem", color: "#4b1d2c" }}>
+            <h3 style={{ margin: "0 0 6px", fontSize: "1.28rem", color: "#4b1d2c" }}>
               3. What is your biggest roadblock?
             </h3>
-            <p style={{ margin: "0 0 16px", fontSize: "0.88rem", color: "#66585c" }}>
-              We will open the best matching counseling track for you right away.
+            <p style={{ margin: "0 0 14px", fontSize: "0.86rem", color: "#66585c" }}>
+              We will open your matching counseling workspace immediately.
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "9px", marginBottom: "18px" }}>
               {[
                 "Too many choices — I need clarity & a roadmap",
                 "I want to test my IQ & aptitude strengths first",
@@ -272,12 +272,12 @@ function OnboardingModal({ open, onComplete, onClose }) {
                     onClick={() => setBiggestChallenge(ch)}
                     style={{
                       textAlign: "left",
-                      padding: "13px 16px",
+                      padding: "12px 15px",
                       borderRadius: "14px",
                       border: active ? "2px solid #78364b" : "1px solid rgba(120, 54, 75, 0.2)",
                       background: active ? "#f6eaed" : "#ffffff",
                       fontWeight: 600,
-                      fontSize: "0.88rem",
+                      fontSize: "0.86rem",
                       color: "#4b1d2c",
                       cursor: "pointer",
                     }}
@@ -994,9 +994,9 @@ function LiveAvatarMentorVisual({
     <div
       style={{
         position: "relative",
-        width: "180px",
-        height: "180px",
-        margin: "0 auto 12px",
+        width: "164px",
+        height: "164px",
+        margin: "0 auto 10px",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -1025,7 +1025,7 @@ function LiveAvatarMentorVisual({
       <div
         style={{
           position: "absolute",
-          inset: "10px",
+          inset: "9px",
           borderRadius: "50%",
           background: "radial-gradient(circle at 35% 30%, #f8e3ba 0%, #c89458 100%)",
           padding: "3.5px",
@@ -1097,12 +1097,14 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%",
-          maxWidth: "560px",
+          maxWidth: "550px",
+          maxHeight: "90vh",
+          overflowY: "auto",
           background: "#ffffff",
           borderRadius: "24px",
           border: "1.5px solid rgba(120, 54, 75, 0.25)",
           boxShadow: "0 26px 64px rgba(43, 14, 24, 0.34)",
-          padding: "26px 28px",
+          padding: "24px 26px",
           textAlign: "left",
           position: "relative",
           color: "#2b2124",
@@ -1114,8 +1116,8 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
           aria-label="Close tool"
           style={{
             position: "absolute",
-            top: "18px",
-            right: "18px",
+            top: "16px",
+            right: "16px",
             width: "34px",
             height: "34px",
             borderRadius: "50%",
@@ -1147,8 +1149,8 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
           {tool.badge}
         </span>
 
-        <h3 style={{ margin: "0 0 6px", fontSize: "1.35rem", color: "#4b1d2c" }}>{tool.title}</h3>
-        <p style={{ margin: "0 0 18px", fontSize: "0.88rem", color: "#66585c" }}>{tool.subtitle}</p>
+        <h3 style={{ margin: "0 0 6px", fontSize: "1.3rem", color: "#4b1d2c" }}>{tool.title}</h3>
+        <p style={{ margin: "0 0 16px", fontSize: "0.86rem", color: "#66585c" }}>{tool.subtitle}</p>
 
         {isQuiz ? (
           quizSubmitted ? (
@@ -1169,22 +1171,22 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
                         background: "linear-gradient(135deg, #4b1d2c, #78364b)",
                         color: "#fff8f0",
                         borderRadius: "18px",
-                        padding: "18px 20px",
-                        marginBottom: "16px",
+                        padding: "16px 18px",
+                        marginBottom: "14px",
                       }}
                     >
-                      <div style={{ fontSize: "0.78rem", opacity: 0.85, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                      <div style={{ fontSize: "0.75rem", opacity: 0.85, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                         Assessment Complete • +30 XP Earned
                       </div>
-                      <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#f6dba7", margin: "4px 0" }}>
+                      <div style={{ fontSize: "1.65rem", fontWeight: 800, color: "#f6dba7", margin: "4px 0" }}>
                         {score} / {questions.length} ({pct}%)
                       </div>
-                      <div style={{ fontSize: "0.88rem" }}>
+                      <div style={{ fontSize: "0.86rem" }}>
                         Estimated Aptitude Band: <strong>{iqBand}</strong>
                       </div>
                     </div>
 
-                    <div style={{ maxHeight: "200px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px", marginBottom: "16px" }}>
+                    <div style={{ maxHeight: "190px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px", marginBottom: "14px" }}>
                       {questions.map((q, idx) => {
                         const isRight = selectedAnswers[idx] === q.answerIndex;
                         return (
@@ -1208,7 +1210,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
                       })}
                     </div>
 
-                    <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+                    <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", flexWrap: "wrap" }}>
                       <button
                         type="button"
                         onClick={() => {
@@ -1262,15 +1264,15 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
                 </span>
                 <span>{currentQ.skill}</span>
               </div>
-              <div style={{ width: "100%", height: "6px", background: "#f2e5e8", borderRadius: "999px", overflow: "hidden", marginBottom: "16px" }}>
+              <div style={{ width: "100%", height: "6px", background: "#f2e5e8", borderRadius: "999px", overflow: "hidden", marginBottom: "14px" }}>
                 <div style={{ width: `${((quizIndex + 1) / questions.length) * 100}%`, height: "100%", background: "#78364b", transition: "width 0.25s ease" }} />
               </div>
 
-              <p style={{ fontSize: "1rem", fontWeight: 600, color: "#2b2124", marginBottom: "14px", lineHeight: 1.45 }}>
+              <p style={{ fontSize: "0.98rem", fontWeight: 600, color: "#2b2124", marginBottom: "12px", lineHeight: 1.45 }}>
                 {currentQ.question}
               </p>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "9px", marginBottom: "20px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "18px" }}>
                 {currentQ.options.map((opt, idx) => {
                   const chosen = selectedAnswers[quizIndex] === idx;
                   return (
@@ -1280,13 +1282,13 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
                       onClick={() => setSelectedAnswers((prev) => ({ ...prev, [quizIndex]: idx }))}
                       style={{
                         textAlign: "left",
-                        padding: "11px 14px",
+                        padding: "10px 14px",
                         borderRadius: "12px",
                         border: chosen ? "2px solid #78364b" : "1px solid #e3d3d7",
                         background: chosen ? "#fdf4f6" : "#ffffff",
                         color: "#2b2124",
                         fontWeight: chosen ? 600 : 500,
-                        fontSize: "0.9rem",
+                        fontSize: "0.88rem",
                         cursor: "pointer",
                       }}
                     >
@@ -1365,7 +1367,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
               onRunAiPrompt(categoryId, prompt);
               onClose();
             }}
-            style={{ display: "flex", flexDirection: "column", gap: "13px" }}
+            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
           >
             {tool.fields.map((f) => (
               <div key={f.key}>
@@ -1452,7 +1454,7 @@ function ToolWorkspaceModal({ tool, categoryId, onClose, onRunAiPrompt, onAwardX
 }
 
 /* ============================================================================
-   4. MAIN PATHWISE APPLICATION
+   4. MAIN PATHWISE APPLICATION (FIT-TO-SCREEN + STRUCTURED VARIETY + ONBOARDING)
    ============================================================================ */
 export default function App() {
   const [user, setUser] = useState(null);
@@ -1806,7 +1808,7 @@ export default function App() {
       setIsDemoMode(false);
       await loadUserData(data.access_token);
 
-      if (authTab === "signup" && !userNeeds) {
+      if (authTab === "signup") {
         setShowOnboarding(true);
       } else {
         setActivePage("workspace");
@@ -1939,10 +1941,19 @@ export default function App() {
         const contextTag = userNeeds ? ` (tailored for **${userNeeds.currentStage}**)` : "";
         const replyText =
           targetCategory === "business"
-            ? `Here is a focused startup action plan${contextTag} for **"${trimmed}"**:\n• **Step 1 (48-Hour Validation):** Interview 5 target customers before writing code or buying inventory.\n• **Step 2 (Core Offer):** Package a single high-value starter offer with clear pricing.\n• **Step 3 (Traction Channel):** Pick 1 repeatable acquisition channel and track weekly conversions.`
+            ? `Here is a focused startup action plan${contextTag} for **"${trimmed}"**:
+• **Step 1 (48-Hour Validation):** Interview 5 target customers before writing code or buying inventory.
+• **Step 2 (Core Offer):** Package a single high-value starter offer with clear pricing.
+• **Step 3 (Traction Channel):** Pick 1 repeatable acquisition channel and track weekly conversions.`
             : targetCategory === "self_dev"
-            ? `Let's break **"${trimmed}"** into calm, manageable steps${contextTag}:\n• **2-Minute Rule:** Shrink today's starting action to just 2 minutes so friction disappears.\n• **Single-Task Block:** Set a 25-minute distraction-free timer on your #1 priority.\n• **Evening Review:** Write down 1 small win before sleeping to reinforce momentum.`
-            : `Great question on **"${trimmed}"**${contextTag}! Here is your structured Pathwise roadmap:\n• **Foundation (Weeks 1–2):** Master core concepts and build 1 small hands-on mini-project.\n• **Skill Proof (Weeks 3–4):** Document your work clearly on GitHub/LinkedIn and take the Aptitude & IQ Test.\n• **Next Milestone:** Would you like me to break this down into a day-by-day study schedule?`;
+            ? `Let's break **"${trimmed}"** into calm, manageable steps${contextTag}:
+• **2-Minute Rule:** Shrink today's starting action to just 2 minutes so friction disappears.
+• **Single-Task Block:** Set a 25-minute distraction-free timer on your #1 priority.
+• **Evening Review:** Write down 1 small win before sleeping to reinforce momentum.`
+            : `Great question on **"${trimmed}"**${contextTag}! Here is your structured Pathwise roadmap:
+• **Foundation (Weeks 1–2):** Master core concepts and build 1 small hands-on mini-project.
+• **Skill Proof (Weeks 3–4):** Document your work clearly on GitHub/LinkedIn and take the Aptitude & IQ Test.
+• **Next Milestone:** Would you like me to break this down into a day-by-day study schedule?`;
 
         setMessages((prev) => [...prev, { role: "assistant", text: replyText }]);
         awardXp(15);
@@ -2055,6 +2066,27 @@ export default function App() {
   return (
     <>
       <style>{`
+        *, *::before, *::after {
+          box-sizing: border-box;
+        }
+        html, body, #root {
+          max-width: 100vw;
+          overflow-x: hidden;
+        }
+        .pw-fit-shell {
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          overflow-x: hidden;
+        }
+        .pw-fit-main {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          width: 100%;
+        }
         .pw-clean-scroll::-webkit-scrollbar {
           display: none;
         }
@@ -2068,7 +2100,38 @@ export default function App() {
         .pw-card-hover:hover {
           transform: translateY(-4px);
           box-shadow: 0 18px 38px rgba(75, 29, 44, 0.14);
+          border-color: #d8a657 !important;
+        }
+        .pw-pillar-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          padding: 18px 22px;
+          border-radius: 18px;
+          background: #ffffff;
+          border: 1.5px solid rgba(120, 54, 75, 0.18);
+          transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .pw-pillar-row:hover {
+          transform: translateX(6px);
           border-color: #d8a657;
+          box-shadow: 0 12px 28px rgba(75, 29, 44, 0.1);
+        }
+        .pw-workspace-grid {
+          display: grid;
+          grid-template-columns: 250px minmax(0, 1fr);
+          gap: 18px;
+          align-items: stretch;
+        }
+        @media (max-width: 860px) {
+          .pw-workspace-grid {
+            grid-template-columns: 1fr;
+          }
+          .pw-pillar-row {
+            flex-direction: column;
+            align-items: flex-start;
+          }
         }
         .pw-theme-dark {
           background-color: #180c11 !important;
@@ -2076,10 +2139,11 @@ export default function App() {
         }
         .pw-theme-dark .card,
         .pw-theme-dark .surface-card,
-        .pw-theme-dark .panel-card {
+        .pw-theme-dark .panel-card,
+        .pw-theme-dark .pw-pillar-row {
           background-color: #24131a !important;
           color: #f4ebe8 !important;
-          border-color: rgba(246, 219, 167, 0.2) !important;
+          border-color: rgba(246, 219, 167, 0.22) !important;
         }
         .pw-theme-dark .muted,
         .pw-theme-dark .subtle {
@@ -2093,10 +2157,10 @@ export default function App() {
         }
       `}</style>
 
-      <div className={`app-shell ${theme === "dark" ? "pw-theme-dark" : ""}`}>
+      <div className={`app-shell pw-fit-shell ${theme === "dark" ? "pw-theme-dark" : ""}`}>
         {/* TOP NAVIGATION BAR */}
-        <header className="topbar">
-          <div className="container nav-inner">
+        <header className="topbar" style={{ position: "sticky", top: 0, zIndex: 100 }}>
+          <div className="container nav-inner" style={{ maxWidth: "1200px", margin: "0 auto", padding: "12px 20px" }}>
             <a
               href="#top"
               className="brand"
@@ -2146,7 +2210,7 @@ export default function App() {
                   border: "1px solid rgba(120, 54, 75, 0.24)",
                   color: theme === "dark" ? "#f6dba7" : "#78364b",
                   borderRadius: "10px",
-                  padding: "6px 11px",
+                  padding: "6px 10px",
                   fontSize: "0.78rem",
                   fontWeight: 700,
                   cursor: "pointer",
@@ -2284,8 +2348,8 @@ export default function App() {
                 {userNeeds && (
                   <div
                     style={{
-                      marginTop: "20px",
-                      padding: "13px 14px",
+                      marginTop: "18px",
+                      padding: "12px 14px",
                       borderRadius: "14px",
                       background: "#fdf4e7",
                       border: "1px solid #d8a657",
@@ -2353,20 +2417,22 @@ export default function App() {
           </div>
         )}
 
-        <main id="top">
-          {/* PAGE 1: HOME OVERVIEW */}
+        <main id="top" className="pw-fit-main">
+          {/* PAGE 1: HOME OVERVIEW (FIT-TO-SCREEN + STRUCTURED VARIETY) */}
           {activePage === "home" && (
             <>
-              <section className="hero">
-                <div className="container hero-grid">
+              <section className="hero" style={{ padding: "28px 0 22px" }}>
+                <div className="container hero-grid" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px", alignItems: "center", gap: "28px" }}>
                   <div>
                     <span className="eyebrow">AI Career, Startup &amp; Mindset Counseling</span>
-                    <h1 className="hero-title">Turn big decisions into a calm, step-by-step roadmap.</h1>
-                    <p className="hero-subtitle">
+                    <h1 className="hero-title" style={{ fontSize: "clamp(1.9rem, 3.2vw, 2.75rem)", lineHeight: 1.15, margin: "10px 0 12px" }}>
+                      Turn big decisions into a calm, step-by-step roadmap.
+                    </h1>
+                    <p className="hero-subtitle" style={{ fontSize: "0.98rem", marginBottom: "18px" }}>
                       1-on-1 guidance with AI mentors <strong>Ava</strong> &amp; <strong>Ethan</strong>, an interactive Aptitude &amp; IQ Assessment, and 11 structured planning tools for students and early-stage founders.
                     </p>
 
-                    <div className="hero-cta" style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "22px" }}>
+                    <div className="hero-cta" style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
                       <button type="button" onClick={() => openPage("workspace")} className="btn btn-primary">
                         Open AI Workspace →
                       </button>
@@ -2381,7 +2447,7 @@ export default function App() {
                           border: "1.5px solid #d8a657",
                           color: "#4b1d2c",
                           borderRadius: "14px",
-                          padding: "11px 18px",
+                          padding: "10px 16px",
                           fontWeight: 700,
                           cursor: "pointer",
                         }}
@@ -2398,18 +2464,18 @@ export default function App() {
                       background: "linear-gradient(155deg, #4b1d2c 0%, #2c0f19 100%)",
                       color: "#fff8f0",
                       border: "1.5px solid #d8a657",
-                      borderRadius: "24px",
-                      padding: "26px",
+                      borderRadius: "22px",
+                      padding: "22px",
                     }}
                   >
-                    <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#f6dba7", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "10px" }}>
+                    <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#f6dba7", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "6px" }}>
                       How Pathwise Works
                     </div>
-                    <h3 style={{ margin: "0 0 18px", fontSize: "1.25rem", color: "#ffffff" }}>
+                    <h3 style={{ margin: "0 0 14px", fontSize: "1.15rem", color: "#ffffff" }}>
                       From Confusion to Action in 3 Steps
                     </h3>
 
-                    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                       {[
                         { num: "01", title: "Choose Your Counseling Pillar", desc: "Student Career, Business Startup, or Self-Development." },
                         { num: "02", title: "Diagnose with Interactive Tools", desc: "Take the Aptitude & IQ Test, Skill Gap Analyzer, or Idea Validator." },
@@ -2421,8 +2487,8 @@ export default function App() {
                             display: "flex",
                             gap: "12px",
                             alignItems: "flex-start",
-                            padding: "12px 14px",
-                            borderRadius: "14px",
+                            padding: "10px 12px",
+                            borderRadius: "12px",
                             background: "rgba(255, 255, 255, 0.06)",
                             border: "1px solid rgba(246, 219, 167, 0.22)",
                           }}
@@ -2432,16 +2498,16 @@ export default function App() {
                               background: "#d8a657",
                               color: "#2c0f19",
                               fontWeight: 800,
-                              fontSize: "0.78rem",
-                              padding: "4px 9px",
+                              fontSize: "0.75rem",
+                              padding: "4px 8px",
                               borderRadius: "8px",
                             }}
                           >
                             {step.num}
                           </span>
                           <div>
-                            <div style={{ fontWeight: 700, fontSize: "0.94rem", color: "#f8e3ba" }}>{step.title}</div>
-                            <div style={{ fontSize: "0.8rem", color: "#ebd8dc", marginTop: "2px" }}>{step.desc}</div>
+                            <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "#f8e3ba" }}>{step.title}</div>
+                            <div style={{ fontSize: "0.78rem", color: "#ebd8dc", marginTop: "1px" }}>{step.desc}</div>
                           </div>
                         </div>
                       ))}
@@ -2450,28 +2516,35 @@ export default function App() {
                 </div>
               </section>
 
-              {/* THREE COUNSELING PILLARS */}
-              <section className="section">
-                <div className="container">
-                  <div className="section-head">
-                    <span className="eyebrow">Three Counseling Pillars</span>
-                    <h2>Dedicated guidance for every stage of growth</h2>
+              {/* VARIED STRUCTURED HORIZONTAL TRACK STRIPS (REPLACES UNIFORM REPETITIVE CARDS) */}
+              <section className="section" style={{ padding: "14px 0 32px" }}>
+                <div className="container" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "10px", marginBottom: "16px" }}>
+                    <div>
+                      <span className="eyebrow">Three Counseling Pillars</span>
+                      <h2 style={{ margin: "4px 0 0", fontSize: "1.45rem" }}>Dedicated guidance for every stage of growth</h2>
+                    </div>
+                    <button type="button" onClick={() => openPage("mentors")} className="btn btn-outline btn-sm">
+                      Meet Ava &amp; Ethan →
+                    </button>
                   </div>
 
-                  <div className="grid-3">
+                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     {CATEGORIES.map((cat) => (
-                      <article key={cat.id} className="card pw-card-hover" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                        <div>
-                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-                            <span className="pill">{cat.badge}</span>
-                            <span className="icon-box">
-                              <Icon name={cat.icon} />
-                            </span>
+                      <div key={cat.id} className="pw-pillar-row">
+                        <div style={{ display: "flex", alignItems: "center", gap: "14px", flex: 1 }}>
+                          <span className="icon-box" style={{ flexShrink: 0 }}>
+                            <Icon name={cat.icon} />
+                          </span>
+                          <div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                              <strong style={{ fontSize: "1.05rem", color: "#4b1d2c" }}>{cat.title}</strong>
+                              <span className="pill">{cat.badge}</span>
+                            </div>
+                            <p className="muted" style={{ margin: "4px 0 0", fontSize: "0.88rem" }}>
+                              {cat.summary}
+                            </p>
                           </div>
-                          <h3 style={{ margin: "0 0 8px" }}>{cat.title}</h3>
-                          <p className="muted" style={{ fontSize: "0.9rem", marginBottom: "16px" }}>
-                            {cat.summary}
-                          </p>
                         </div>
 
                         <button
@@ -2480,12 +2553,12 @@ export default function App() {
                             if (!user) enterDemoMode(cat.id);
                             else openChatWithCategory(cat.id, "text");
                           }}
-                          className="btn btn-outline"
-                          style={{ width: "100%" }}
+                          className="btn btn-primary btn-sm"
+                          style={{ whiteSpace: "nowrap" }}
                         >
-                          Start {cat.badge} Session →
+                          Start {cat.badge} →
                         </button>
-                      </article>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -2493,14 +2566,14 @@ export default function App() {
             </>
           )}
 
-          {/* PAGE 2: AI COUNSELING WORKSPACE */}
+          {/* PAGE 2: AI COUNSELING WORKSPACE (FIT-TO-SCREEN) */}
           {activePage === "workspace" && (
-            <section id="workspace" className="section">
-              <div className="container">
+            <section id="workspace" className="section" style={{ padding: "22px 0" }}>
+              <div className="container" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px" }}>
                 {!user ? (
-                  <div style={{ maxWidth: "480px", margin: "0 auto" }}>
-                    <div className="card" style={{ padding: "28px", border: "1.5px solid #d8a657" }}>
-                      <div style={{ display: "flex", gap: "8px", marginBottom: "18px" }}>
+                  <div style={{ maxWidth: "460px", margin: "0 auto" }}>
+                    <div className="card" style={{ padding: "24px", border: "1.5px solid #d8a657" }}>
+                      <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
                         <button
                           type="button"
                           onClick={() => {
@@ -2525,22 +2598,22 @@ export default function App() {
                         </button>
                       </div>
 
-                      <h2 style={{ margin: "0 0 6px", fontSize: "1.4rem" }}>
+                      <h2 style={{ margin: "0 0 6px", fontSize: "1.35rem" }}>
                         {authTab === "login" ? "Welcome back to Pathwise" : "Create your Pathwise account"}
                       </h2>
-                      <p className="muted" style={{ fontSize: "0.88rem", marginBottom: "18px" }}>
+                      <p className="muted" style={{ fontSize: "0.86rem", marginBottom: "16px" }}>
                         {authTab === "signup"
                           ? "Sign up to unlock your personalized 3-question setup and save sessions."
                           : "Access your saved roadmaps, aptitude results, and AI mentors."}
                       </p>
 
                       {authError && (
-                        <div style={{ background: "#fdf1f3", color: "#9c2b43", padding: "10px 12px", borderRadius: "10px", fontSize: "0.84rem", marginBottom: "14px" }}>
+                        <div style={{ background: "#fdf1f3", color: "#9c2b43", padding: "10px 12px", borderRadius: "10px", fontSize: "0.84rem", marginBottom: "12px" }}>
                           {authError}
                         </div>
                       )}
 
-                      <form onSubmit={handleAuthSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                      <form onSubmit={handleAuthSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                         {authTab === "signup" && (
                           <input
                             type="text"
@@ -2573,8 +2646,8 @@ export default function App() {
                         </button>
                       </form>
 
-                      <div style={{ textAlign: "center", marginTop: "16px", paddingTop: "14px", borderTop: "1px solid #eee1e4" }}>
-                        <p className="muted" style={{ fontSize: "0.82rem", marginBottom: "8px" }}>
+                      <div style={{ textAlign: "center", marginTop: "14px", paddingTop: "12px", borderTop: "1px solid #eee1e4" }}>
+                        <p className="muted" style={{ fontSize: "0.8rem", marginBottom: "8px" }}>
                           Want to test without creating an account first?
                         </p>
                         <button type="button" onClick={() => enterDemoMode("career")} className="btn btn-outline" style={{ width: "100%" }}>
@@ -2584,78 +2657,80 @@ export default function App() {
                     </div>
                   </div>
                 ) : (
-                  <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: "20px", alignItems: "start" }}>
+                  <div className="pw-workspace-grid">
                     {/* SIDEBAR */}
-                    <aside className="card" style={{ padding: "18px" }}>
-                      <div style={{ marginBottom: "14px" }}>
-                        <div style={{ fontWeight: 700, fontSize: "1rem", color: "#4b1d2c" }}>{user.name}</div>
-                        <div style={{ fontSize: "0.78rem", color: "#78364b", fontWeight: 600 }}>
-                          {stats.level} • {stats.xp} XP
+                    <aside className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                      <div>
+                        <div style={{ marginBottom: "12px" }}>
+                          <div style={{ fontWeight: 700, fontSize: "0.98rem", color: "#4b1d2c" }}>{user.name}</div>
+                          <div style={{ fontSize: "0.76rem", color: "#78364b", fontWeight: 600 }}>
+                            {stats.level} • {stats.xp} XP
+                          </div>
                         </div>
+
+                        {userNeeds && (
+                          <div style={{ background: "#fdf4e7", border: "1px solid #d8a657", borderRadius: "12px", padding: "9px 10px", fontSize: "0.75rem", marginBottom: "12px", color: "#4b1d2c" }}>
+                            <strong>Focus:</strong> {userNeeds.primaryGoal}
+                            <div style={{ color: "#66585c", marginTop: "2px" }}>{userNeeds.currentStage}</div>
+                          </div>
+                        )}
+
+                        <button type="button" onClick={() => startNewChat(category)} className="btn btn-primary" style={{ width: "100%", marginBottom: "12px" }}>
+                          + New Counseling Chat
+                        </button>
+
+                        <div style={{ fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", color: "#78364b", marginBottom: "8px" }}>
+                          Recent Sessions
+                        </div>
+
+                        {history.length === 0 ? (
+                          <p className="muted" style={{ fontSize: "0.78rem" }}>
+                            Your saved conversations will appear here.
+                          </p>
+                        ) : (
+                          <div style={{ display: "flex", flexDirection: "column", gap: "6px", maxHeight: "230px", overflowY: "auto" }}>
+                            {history.map((sess) => (
+                              <div
+                                key={sess.id}
+                                onClick={() => loadPastSession(sess)}
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                  padding: "8px 10px",
+                                  borderRadius: "10px",
+                                  background: activeSessionId === sess.id ? "#f6eaed" : "#faf6f7",
+                                  border: activeSessionId === sess.id ? "1px solid #78364b" : "1px solid transparent",
+                                  cursor: "pointer",
+                                  fontSize: "0.78rem",
+                                }}
+                              >
+                                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "165px" }}>
+                                  {sess.title || sess.category}
+                                </span>
+                                {!isDemoMode && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => deleteSession(e, sess.id)}
+                                    style={{ background: "none", border: "none", color: "#9c2b43", cursor: "pointer", fontWeight: 700 }}
+                                  >
+                                    ×
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
-                      {userNeeds && (
-                        <div style={{ background: "#fdf4e7", border: "1px solid #d8a657", borderRadius: "12px", padding: "10px", fontSize: "0.76rem", marginBottom: "14px", color: "#4b1d2c" }}>
-                          <strong>Focus:</strong> {userNeeds.primaryGoal}
-                          <div style={{ color: "#66585c", marginTop: "2px" }}>{userNeeds.currentStage}</div>
-                        </div>
-                      )}
-
-                      <button type="button" onClick={() => startNewChat(category)} className="btn btn-primary" style={{ width: "100%", marginBottom: "14px" }}>
-                        + New Counseling Chat
-                      </button>
-
-                      <div style={{ fontSize: "0.74rem", fontWeight: 700, textTransform: "uppercase", color: "#78364b", marginBottom: "8px" }}>
-                        Recent Sessions
-                      </div>
-
-                      {history.length === 0 ? (
-                        <p className="muted" style={{ fontSize: "0.8rem" }}>
-                          Your saved conversations will appear here.
-                        </p>
-                      ) : (
-                        <div style={{ display: "flex", flexDirection: "column", gap: "6px", maxHeight: "280px", overflowY: "auto" }}>
-                          {history.map((sess) => (
-                            <div
-                              key={sess.id}
-                              onClick={() => loadPastSession(sess)}
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "center",
-                                padding: "8px 10px",
-                                borderRadius: "10px",
-                                background: activeSessionId === sess.id ? "#f6eaed" : "#faf6f7",
-                                border: activeSessionId === sess.id ? "1px solid #78364b" : "1px solid transparent",
-                                cursor: "pointer",
-                                fontSize: "0.8rem",
-                              }}
-                            >
-                              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "170px" }}>
-                                {sess.title || sess.category}
-                              </span>
-                              {!isDemoMode && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => deleteSession(e, sess.id)}
-                                  style={{ background: "none", border: "none", color: "#9c2b43", cursor: "pointer", fontWeight: 700 }}
-                                >
-                                  ×
-                                </button>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      <button type="button" onClick={logout} className="btn btn-outline" style={{ width: "100%", marginTop: "16px", fontSize: "0.8rem" }}>
+                      <button type="button" onClick={logout} className="btn btn-outline" style={{ width: "100%", marginTop: "14px", fontSize: "0.78rem" }}>
                         Sign Out
                       </button>
                     </aside>
 
                     {/* MAIN CHAT & LIVE AVATAR PANEL */}
-                    <div ref={workspaceCardRef} className="card" style={{ padding: "20px", display: "flex", flexDirection: "column", minHeight: "560px" }}>
-                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "10px", paddingBottom: "14px", borderBottom: "1px solid #eee1e4", marginBottom: "14px" }}>
+                    <div ref={workspaceCardRef} className="card" style={{ padding: "18px", display: "flex", flexDirection: "column", height: "calc(100vh - 140px)", minHeight: "480px", maxHeight: "640px" }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px", paddingBottom: "12px", borderBottom: "1px solid #eee1e4", marginBottom: "12px" }}>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                           {CATEGORIES.map((c) => (
                             <button
@@ -2663,13 +2738,13 @@ export default function App() {
                               type="button"
                               onClick={() => setCategory(c.id)}
                               style={{
-                                padding: "7px 13px",
+                                padding: "6px 12px",
                                 borderRadius: "999px",
                                 border: category === c.id ? "1.5px solid #4b1d2c" : "1px solid #dccad0",
                                 background: category === c.id ? "#4b1d2c" : "#ffffff",
                                 color: category === c.id ? "#f6dba7" : "#4b1d2c",
                                 fontWeight: 700,
-                                fontSize: "0.8rem",
+                                fontSize: "0.78rem",
                                 cursor: "pointer",
                               }}
                             >
@@ -2683,13 +2758,13 @@ export default function App() {
                             type="button"
                             onClick={() => handleModeSwitch("text")}
                             style={{
-                              padding: "7px 12px",
+                              padding: "6px 11px",
                               borderRadius: "10px",
                               border: "1px solid #78364b",
                               background: chatMode === "text" ? "#78364b" : "#fff",
                               color: chatMode === "text" ? "#fff" : "#78364b",
                               fontWeight: 600,
-                              fontSize: "0.8rem",
+                              fontSize: "0.78rem",
                               cursor: "pointer",
                             }}
                           >
@@ -2699,13 +2774,13 @@ export default function App() {
                             type="button"
                             onClick={() => handleModeSwitch("avatar")}
                             style={{
-                              padding: "7px 12px",
+                              padding: "6px 11px",
                               borderRadius: "10px",
                               border: "1px solid #78364b",
                               background: chatMode === "avatar" ? "#78364b" : "#fff",
                               color: chatMode === "avatar" ? "#fff" : "#78364b",
                               fontWeight: 600,
-                              fontSize: "0.8rem",
+                              fontSize: "0.78rem",
                               cursor: "pointer",
                             }}
                           >
@@ -2718,26 +2793,26 @@ export default function App() {
                         <div
                           style={{
                             background: "linear-gradient(145deg, #4b1d2c 0%, #2a0e18 100%)",
-                            borderRadius: "18px",
-                            padding: "18px",
-                            marginBottom: "14px",
+                            borderRadius: "16px",
+                            padding: "14px",
+                            marginBottom: "12px",
                             color: "#fff8f0",
                             textAlign: "center",
                             border: "1px solid #d8a657",
                           }}
                         >
-                          <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "10px" }}>
+                          <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "8px" }}>
                             <button
                               type="button"
                               onClick={() => handleGenderSwitch("female")}
                               style={{
-                                padding: "5px 14px",
+                                padding: "4px 13px",
                                 borderRadius: "999px",
                                 border: "1px solid #f6dba7",
                                 background: avatarGender === "female" ? "#f6dba7" : "transparent",
                                 color: avatarGender === "female" ? "#2a0e18" : "#f6dba7",
                                 fontWeight: 700,
-                                fontSize: "0.78rem",
+                                fontSize: "0.76rem",
                                 cursor: "pointer",
                               }}
                             >
@@ -2747,13 +2822,13 @@ export default function App() {
                               type="button"
                               onClick={() => handleGenderSwitch("male")}
                               style={{
-                                padding: "5px 14px",
+                                padding: "4px 13px",
                                 borderRadius: "999px",
                                 border: "1px solid #f6dba7",
                                 background: avatarGender === "male" ? "#f6dba7" : "transparent",
                                 color: avatarGender === "male" ? "#2a0e18" : "#f6dba7",
                                 fontWeight: 700,
-                                fontSize: "0.78rem",
+                                fontSize: "0.76rem",
                                 cursor: "pointer",
                               }}
                             >
@@ -2763,7 +2838,7 @@ export default function App() {
 
                           <LiveAvatarMentorVisual gender={avatarGender} isSpeaking={isSpeaking} isListening={isListening} isThinking={sending} />
 
-                          <div style={{ fontSize: "0.84rem", color: "#f6dba7", marginBottom: "10px" }}>
+                          <div style={{ fontSize: "0.82rem", color: "#f6dba7", marginBottom: "8px" }}>
                             {voiceStatus || `Ready to talk 1-on-1 with ${mentorName}`}
                           </div>
 
@@ -2776,9 +2851,9 @@ export default function App() {
                                 color: isListening ? "#fff" : "#2a0e18",
                                 border: "none",
                                 borderRadius: "999px",
-                                padding: "9px 18px",
+                                padding: "8px 16px",
                                 fontWeight: 700,
-                                fontSize: "0.84rem",
+                                fontSize: "0.82rem",
                                 cursor: "pointer",
                               }}
                             >
@@ -2793,8 +2868,8 @@ export default function App() {
                                   color: "#fff",
                                   border: "1px solid rgba(255,255,255,0.3)",
                                   borderRadius: "999px",
-                                  padding: "9px 14px",
-                                  fontSize: "0.82rem",
+                                  padding: "8px 13px",
+                                  fontSize: "0.8rem",
                                   cursor: "pointer",
                                 }}
                               >
@@ -2805,11 +2880,11 @@ export default function App() {
                         </div>
                       )}
 
-                      <SmartScrollArea scrollRef={chatMessagesContainerRef} style={{ maxHeight: "340px", paddingRight: "6px" }}>
+                      <SmartScrollArea scrollRef={chatMessagesContainerRef} style={{ paddingRight: "6px" }}>
                         {messages.length === 0 ? (
-                          <div style={{ padding: "24px 12px", textAlign: "center" }}>
+                          <div style={{ padding: "20px 12px", textAlign: "center" }}>
                             <h4 style={{ margin: "0 0 6px", color: "#4b1d2c" }}>{activeCategory.title}</h4>
-                            <p className="muted" style={{ fontSize: "0.88rem", marginBottom: "14px" }}>
+                            <p className="muted" style={{ fontSize: "0.86rem", marginBottom: "12px" }}>
                               Pick a starter prompt below or type your own question:
                             </p>
                             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px" }}>
@@ -2824,7 +2899,7 @@ export default function App() {
                                     color: "#4b1d2c",
                                     borderRadius: "999px",
                                     padding: "7px 14px",
-                                    fontSize: "0.82rem",
+                                    fontSize: "0.8rem",
                                     fontWeight: 600,
                                     cursor: "pointer",
                                   }}
@@ -2835,19 +2910,19 @@ export default function App() {
                             </div>
                           </div>
                         ) : (
-                          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                             {messages.map((m, idx) => (
                               <div
                                 key={idx}
                                 style={{
                                   alignSelf: m.role === "user" ? "flex-end" : "flex-start",
                                   maxWidth: "82%",
-                                  padding: "12px 15px",
+                                  padding: "11px 14px",
                                   borderRadius: "16px",
                                   background: m.role === "user" ? "#4b1d2c" : "#f8f1f3",
                                   color: m.role === "user" ? "#fff8f0" : "#2b2124",
                                   border: m.role === "user" ? "1px solid #d8a657" : "1px solid #eadbe0",
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.88rem",
                                   lineHeight: 1.5,
                                 }}
                               >
@@ -2855,7 +2930,7 @@ export default function App() {
                               </div>
                             ))}
                             {sending && (
-                              <div style={{ alignSelf: "flex-start", padding: "10px 14px", borderRadius: "14px", background: "#f8f1f3", color: "#78364b", fontSize: "0.85rem", fontWeight: 600 }}>
+                              <div style={{ alignSelf: "flex-start", padding: "9px 13px", borderRadius: "14px", background: "#f8f1f3", color: "#78364b", fontSize: "0.84rem", fontWeight: 600 }}>
                                 {mentorName} is thinking...
                               </div>
                             )}
@@ -2863,14 +2938,14 @@ export default function App() {
                         )}
                       </SmartScrollArea>
 
-                      {chatError && <div style={{ color: "#9c2b43", fontSize: "0.82rem", marginTop: "8px" }}>{chatError}</div>}
+                      {chatError && <div style={{ color: "#9c2b43", fontSize: "0.82rem", marginTop: "6px" }}>{chatError}</div>}
 
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
                           sendMessage();
                         }}
-                        style={{ display: "flex", gap: "8px", marginTop: "14px", paddingTop: "12px", borderTop: "1px solid #eee1e4" }}
+                        style={{ display: "flex", gap: "8px", marginTop: "12px", paddingTop: "10px", borderTop: "1px solid #eee1e4" }}
                       >
                         <input
                           type="text"
@@ -2893,11 +2968,11 @@ export default function App() {
 
           {/* PAGE 3: 11 INTERACTIVE TOOLS & APTITUDE TEST */}
           {activePage === "tools" && (
-            <section className="section">
-              <div className="container">
-                <div className="section-head">
+            <section className="section" style={{ padding: "26px 0" }}>
+              <div className="container" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px" }}>
+                <div className="section-head" style={{ marginBottom: "20px" }}>
                   <span className="eyebrow">Interactive Diagnostics &amp; Planners</span>
-                  <h2>11 Specialized AI Tools &amp; Aptitude Assessment</h2>
+                  <h2 style={{ margin: "4px 0 0" }}>11 Specialized AI Tools &amp; Aptitude Assessment</h2>
                 </div>
 
                 {[
@@ -2905,21 +2980,21 @@ export default function App() {
                   { heading: "Business & Startup Tools", catId: "business", items: BUSINESS_TOOLS },
                   { heading: "Self-Development & Mindset Tools", catId: "self_dev", items: SELF_DEV_TOOLS },
                 ].map((group) => (
-                  <div key={group.catId} style={{ marginBottom: "34px" }}>
-                    <h3 style={{ marginBottom: "14px", color: "#4b1d2c" }}>{group.heading}</h3>
+                  <div key={group.catId} style={{ marginBottom: "28px" }}>
+                    <h3 style={{ marginBottom: "12px", color: "#4b1d2c", fontSize: "1.12rem" }}>{group.heading}</h3>
                     <div className="grid-3">
                       {group.items.map((tool) => (
-                        <article key={tool.id} className="card pw-card-hover" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                        <article key={tool.id} className="card pw-card-hover" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "18px" }}>
                           <div>
-                            <span className="pill" style={{ marginBottom: "10px", display: "inline-block" }}>
+                            <span className="pill" style={{ marginBottom: "8px", display: "inline-block" }}>
                               {tool.badge}
                             </span>
                             <h4 style={{ margin: "0 0 6px" }}>{tool.title}</h4>
-                            <p className="muted" style={{ fontSize: "0.86rem", marginBottom: "16px" }}>
+                            <p className="muted" style={{ fontSize: "0.84rem", marginBottom: "14px" }}>
                               {tool.subtitle}
                             </p>
                           </div>
-                          <button type="button" onClick={() => jumpToTool(group.catId, tool)} className="btn btn-primary" style={{ width: "100%" }}>
+                          <button type="button" onClick={() => jumpToTool(group.catId, tool)} className="btn btn-primary btn-sm" style={{ width: "100%" }}>
                             {tool.buttonText} →
                           </button>
                         </article>
@@ -2933,11 +3008,11 @@ export default function App() {
 
           {/* PAGE 4: AVA & ETHAN LIVE AVATARS */}
           {activePage === "mentors" && (
-            <section className="section">
-              <div className="container">
-                <div className="section-head">
+            <section className="section" style={{ padding: "26px 0" }}>
+              <div className="container" style={{ maxWidth: "1060px", margin: "0 auto", padding: "0 20px" }}>
+                <div className="section-head" style={{ marginBottom: "20px" }}>
                   <span className="eyebrow">Voice &amp; Visual AI Mentors</span>
-                  <h2>Meet Ava &amp; Ethan</h2>
+                  <h2 style={{ margin: "4px 0 0" }}>Meet Ava &amp; Ethan</h2>
                 </div>
 
                 <div className="grid-2">
@@ -2955,13 +3030,13 @@ export default function App() {
                       desc: "Direct, analytical feedback on startup validation, pricing models, coding roadmaps, and interview readiness.",
                     },
                   ].map((m) => (
-                    <article key={m.gender} className="card pw-card-hover" style={{ textAlign: "center", padding: "28px" }}>
-                      <div style={{ width: "140px", height: "140px", margin: "0 auto 14px", borderRadius: "50%", background: "#3c1522", border: "3px solid #d8a657", overflow: "hidden" }}>
+                    <article key={m.gender} className="card pw-card-hover" style={{ textAlign: "center", padding: "24px" }}>
+                      <div style={{ width: "130px", height: "130px", margin: "0 auto 12px", borderRadius: "50%", background: "#3c1522", border: "3px solid #d8a657", overflow: "hidden" }}>
                         <AvatarCharacterSvg gender={m.gender} />
                       </div>
                       <h3 style={{ margin: "0 0 4px" }}>{m.name}</h3>
-                      <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "#78364b", marginBottom: "10px" }}>{m.role}</div>
-                      <p className="muted" style={{ fontSize: "0.9rem", marginBottom: "18px" }}>
+                      <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#78364b", marginBottom: "8px" }}>{m.role}</div>
+                      <p className="muted" style={{ fontSize: "0.88rem", marginBottom: "16px" }}>
                         {m.desc}
                       </p>
                       <button
@@ -2983,31 +3058,31 @@ export default function App() {
 
           {/* PAGE 5: FAQ & STORIES */}
           {activePage === "guide" && (
-            <section className="section">
-              <div className="container" style={{ maxWidth: "820px" }}>
-                <div className="section-head">
+            <section className="section" style={{ padding: "26px 0" }}>
+              <div className="container" style={{ maxWidth: "820px", margin: "0 auto", padding: "0 20px" }}>
+                <div className="section-head" style={{ marginBottom: "18px" }}>
                   <span className="eyebrow">Community &amp; Answers</span>
-                  <h2>Student &amp; Founder Stories + FAQs</h2>
+                  <h2 style={{ margin: "4px 0 0" }}>Student &amp; Founder Stories + FAQs</h2>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "18px", marginBottom: "34px" }}>
-                  <blockquote style={{ margin: 0, padding: "18px 22px", borderLeft: "4px solid #78364b", background: "#fcf8f6", borderRadius: "12px" }}>
-                    <p style={{ margin: "0 0 6px", fontWeight: 600 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "26px" }}>
+                  <blockquote style={{ margin: 0, padding: "16px 20px", borderLeft: "4px solid #78364b", background: "#fcf8f6", borderRadius: "12px" }}>
+                    <p style={{ margin: "0 0 6px", fontWeight: 600, fontSize: "0.92rem" }}>
                       "After Class 12, I was torn between pure coding and UI design. The Aptitude &amp; IQ Test plus Ava's 6-month roadmap gave me a clear weekly plan."
                     </p>
-                    <footer className="muted" style={{ fontSize: "0.82rem" }}>— First-Year Engineering Student</footer>
+                    <footer className="muted" style={{ fontSize: "0.8rem" }}>— First-Year Engineering Student</footer>
                   </blockquote>
 
-                  <blockquote style={{ margin: 0, padding: "18px 22px", borderLeft: "4px solid #d8a657", background: "#fcf8f6", borderRadius: "12px" }}>
-                    <p style={{ margin: "0 0 6px", fontWeight: 600 }}>
+                  <blockquote style={{ margin: 0, padding: "16px 20px", borderLeft: "4px solid #d8a657", background: "#fcf8f6", borderRadius: "12px" }}>
+                    <p style={{ margin: "0 0 6px", fontWeight: 600, fontSize: "0.92rem" }}>
                       "We used the Pricing &amp; Break-Even Planner and Idea Validator before launching our handmade jewelry brand—it saved us from underpricing our first batch."
                     </p>
-                    <footer className="muted" style={{ fontSize: "0.82rem" }}>— Early-Stage D2C Founders</footer>
+                    <footer className="muted" style={{ fontSize: "0.8rem" }}>— Early-Stage D2C Founders</footer>
                   </blockquote>
                 </div>
 
-                <h3 style={{ marginBottom: "14px" }}>Frequently Asked Questions</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <h3 style={{ marginBottom: "12px", fontSize: "1.15rem" }}>Frequently Asked Questions</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   {[
                     {
                       q: "Can I try Pathwise without signing up?",
@@ -3022,9 +3097,9 @@ export default function App() {
                       a: "Text-to-speech works across modern browsers, while live microphone speech-to-text works best in Google Chrome and Microsoft Edge.",
                     },
                   ].map((item) => (
-                    <div key={item.q} style={{ padding: "16px 18px", borderRadius: "14px", border: "1px solid #e6d7db", background: "#ffffff" }}>
-                      <div style={{ fontWeight: 700, color: "#4b1d2c", marginBottom: "4px" }}>{item.q}</div>
-                      <div className="muted" style={{ fontSize: "0.88rem" }}>
+                    <div key={item.q} style={{ padding: "14px 18px", borderRadius: "14px", border: "1px solid #e6d7db", background: "#ffffff" }}>
+                      <div style={{ fontWeight: 700, color: "#4b1d2c", marginBottom: "4px", fontSize: "0.94rem" }}>{item.q}</div>
+                      <div className="muted" style={{ fontSize: "0.86rem" }}>
                         {item.a}
                       </div>
                     </div>
@@ -3037,7 +3112,7 @@ export default function App() {
 
         {/* FOOTER */}
         <footer className="footer">
-          <div className="container footer-inner">
+          <div className="container footer-inner" style={{ maxWidth: "1200px", margin: "0 auto", padding: "14px 20px" }}>
             <span>© {new Date().getFullYear()} Pathwise AI — Student, Startup &amp; Growth Counseling</span>
             <span>Burgundy • Gold • Cream Edition</span>
           </div>
