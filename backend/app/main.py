@@ -1,5 +1,6 @@
 import os
 import json
+from datetime import date, datetime
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,10 +25,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 def get_supabase() -> Client:
     if not SUPABASE_URL or not SUPABASE_KEY:
         raise Exception("SUPABASE_URL or SUPABASE_KEY is missing in .env file")
     return create_client(SUPABASE_URL, SUPABASE_KEY)
+
+
+def calculate_age_from_dob(dob_str: str | None) -> int | None:
+    if not dob_str:
+        return None
+    try:
+        dob = datetime.strptime(dob_str[:10], "%Y-%m-%d").date()
+        today = date.today()
+        return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+    except Exception:
+        return None
+
 
 SYSTEM_PROMPTS = {
     "career": (
@@ -47,14 +61,31 @@ SYSTEM_PROMPTS = {
     ),
 }
 
+
 class SignupRequest(BaseModel):
     full_name: str
     email: str
     password: str
 
+
 class LoginRequest(BaseModel):
     email: str
     password: str
+
+
+class OnboardingRequest(BaseModel):
+    email: str
+    date_of_birth: str | None = None
+    age: int | None = None
+    qualification: str | None = None
+    field_of_study: str | None = None
+    interests: list[str] = []
+    primary_goals: list[str] = []
+    challenges: list[str] = []
+    career_aspirations: str | None = None
+    guidance_preferences: list[str] = []
+    learning_style: str | None = None
+
 
 class ChatRequest(BaseModel):
     user_email: str
@@ -63,12 +94,65 @@ class ChatRequest(BaseModel):
     session_id: str
     message: str
 
+
 class RoadmapToggleRequest(BaseModel):
     is_done: bool
+
+
+def _get_user_onboarding_context(supabase: Client, email: str) -> dict | None:
+    try:
+        res = supabase.table("users").select("*").eq("Email", email).execute()
+        if res.data:
+            row = res.data[0]
+            raw_onb = row.get("onboarding_data") or row.get("Onboarding_Data")
+            if isinstance(raw_onb, str) and raw_onb.strip():
+                try:
+                    return json.loads(raw_onb)
+                except Exception:
+                    return None
+            if isinstance(raw_onb, dict):
+                return raw_onb
+    except Exception:
+        pass
+
+    try:
+        ob_res = supabase.table("user_onboarding").select("*").eq("user_email", email).execute()
+        if ob_res.data:
+            return ob_res.data[0]
+    except Exception:
+        pass
+    return None
+
+
+def _format_personalisation_prompt(profile: dict | None) -> str:
+    if not profile:
+        return ""
+    lines = ["USER ONBOARDING PROFILE (Personalise advice gently without sounding robotic):"]
+    if profile.get("age") is not None:
+        lines.append(f"- Age: {profile.get('age')}")
+    if profile.get("qualification"):
+        lines.append(f"- Qualification: {profile.get('qualification')}")
+    if profile.get("field_of_study"):
+        lines.append(f"- Field/Stream: {profile.get('field_of_study')}")
+    if profile.get("interests"):
+        lines.append(f"- Interests: {', '.join(profile.get('interests')) if isinstance(profile.get('interests'), list) else profile.get('interests')}")
+    if profile.get("primary_goals"):
+        lines.append(f"- Primary Goals: {', '.join(profile.get('primary_goals')) if isinstance(profile.get('primary_goals'), list) else profile.get('primary_goals')}")
+    if profile.get("challenges"):
+        lines.append(f"- Current Challenges: {', '.join(profile.get('challenges')) if isinstance(profile.get('challenges'), list) else profile.get('challenges')}")
+    if profile.get("career_aspirations"):
+        lines.append(f"- Aspirations: {profile.get('career_aspirations')}")
+    if profile.get("guidance_preferences"):
+        lines.append(f"- Preferred Guidance: {', '.join(profile.get('guidance_preferences')) if isinstance(profile.get('guidance_preferences'), list) else profile.get('guidance_preferences')}")
+    if profile.get("learning_style"):
+        lines.append(f"- Learning Style: {profile.get('learning_style')}")
+    return "\n".join(lines) if len(lines) > 1 else ""
+
 
 @app.get("/")
 def read_root():
     return {"message": "Pathwise Backend is running!"}
+
 
 @app.post("/api/signup")
 def signup(user: SignupRequest):
@@ -81,19 +165,33 @@ def signup(user: SignupRequest):
         })
 
         existing = supabase.table("users").select("*").eq("Email", user.email).execute()
+        is_new_user = True
+        onboarding_completed = False
+
         if not existing.data:
             supabase.table("users").insert({
                 "Full_Name": user.full_name,
                 "Email": user.email,
                 "Password": user.password
             }).execute()
+        else:
+            is_new_user = False
+            existing_profile = _get_user_onboarding_context(supabase, user.email)
+            onboarding_completed = bool(existing_profile and existing_profile.get("completed"))
 
         return {
             "message": "Account created successfully",
-            "user": {"full_name": user.full_name, "email": user.email}
+            "is_new_user": is_new_user,
+            "onboarding_completed": onboarding_completed,
+            "user": {
+                "full_name": user.full_name,
+                "email": user.email,
+                "onboarding_completed": onboarding_completed,
+            }
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
 
 @app.post("/api/login")
 def login(user: LoginRequest):
@@ -113,12 +211,86 @@ def login(user: LoginRequest):
             if db_res.data:
                 full_name = db_res.data[0].get("Full_Name", "")
 
+        profile = _get_user_onboarding_context(supabase, user.email)
+        onboarding_completed = bool(profile and profile.get("completed"))
+
         return {
             "message": "Login successful",
-            "user": {"full_name": full_name, "email": user.email}
+            "onboarding_completed": onboarding_completed,
+            "onboarding": profile,
+            "user": {
+                "full_name": full_name,
+                "email": user.email,
+                "onboarding_completed": onboarding_completed,
+            }
         }
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid email or password")
+
+
+@app.get("/api/onboarding")
+def get_onboarding(email: str):
+    try:
+        supabase = get_supabase()
+        profile = _get_user_onboarding_context(supabase, email)
+        return {
+            "onboarding": profile,
+            "completed": bool(profile and profile.get("completed")),
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/onboarding")
+def save_onboarding(req: OnboardingRequest):
+    try:
+        supabase = get_supabase()
+        computed_age = req.age if req.age is not None else calculate_age_from_dob(req.date_of_birth)
+
+        payload = {
+            "completed": True,
+            "date_of_birth": req.date_of_birth,
+            "age": computed_age,
+            "qualification": req.qualification,
+            "field_of_study": req.field_of_study,
+            "interests": req.interests,
+            "primary_goals": req.primary_goals,
+            "challenges": req.challenges,
+            "career_aspirations": (req.career_aspirations or "").strip(),
+            "guidance_preferences": req.guidance_preferences,
+            "learning_style": req.learning_style,
+            "updated_at": datetime.utcnow().isoformat(),
+        }
+
+        # Store against existing registered user in `users` table without creating duplicates
+        try:
+            existing_user = supabase.table("users").select("*").eq("Email", req.email).execute()
+            if existing_user.data:
+                supabase.table("users").update({
+                    "onboarding_data": json.dumps(payload)
+                }).eq("Email", req.email).execute()
+        except Exception:
+            pass
+
+        # Optional dedicated table if present in Supabase
+        try:
+            ob_existing = supabase.table("user_onboarding").select("id").eq("user_email", req.email).execute()
+            row_data = {"user_email": req.email, **payload}
+            if ob_existing.data:
+                supabase.table("user_onboarding").update(row_data).eq("user_email", req.email).execute()
+            else:
+                supabase.table("user_onboarding").insert(row_data).execute()
+        except Exception:
+            pass
+
+        return {
+            "message": "Onboarding preferences saved",
+            "completed": True,
+            "onboarding": payload,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.get("/api/chat/sessions")
 def get_chat_sessions(user_email: str, category: str):
@@ -150,6 +322,7 @@ def get_chat_sessions(user_email: str, category: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.get("/api/chat/history")
 def get_chat_history(user_email: str, category: str, session_id: str):
     try:
@@ -179,6 +352,7 @@ def get_chat_history(user_email: str, category: str, session_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.delete("/api/chat/session")
 def delete_chat_session(user_email: str, category: str, session_id: str):
     try:
@@ -189,6 +363,7 @@ def delete_chat_session(user_email: str, category: str, session_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.patch("/api/roadmap/{item_id}")
 def toggle_roadmap_item(item_id: int, req: RoadmapToggleRequest):
     try:
@@ -197,6 +372,7 @@ def toggle_roadmap_item(item_id: int, req: RoadmapToggleRequest):
         return {"message": "Updated"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.post("/api/chat")
 def chat_with_ai(req: ChatRequest):
@@ -208,6 +384,8 @@ def chat_with_ai(req: ChatRequest):
     try:
         supabase = get_supabase()
         client = genai.Client(api_key=GEMINI_API_KEY)
+        profile = _get_user_onboarding_context(supabase, req.user_email)
+        personalisation_block = _format_personalisation_prompt(profile)
 
         existing_res = (
             supabase.table("chat_history")
@@ -260,6 +438,7 @@ def chat_with_ai(req: ChatRequest):
 
         sys_instruction = (
             SYSTEM_PROMPTS[req.category]
+            + ("\n\n" + personalisation_block if personalisation_block else "")
             + "\n\nOUTPUT FORMAT RULE: Always append these two hidden blocks at the very end of your short reply:\n"
             + "1) Quick reply options the user can click next (2 or 3 short user replies written from the user's perspective, e.g., 'Yes, suggest courses for me', 'I had Maths in 12th', 'Tell me about career scope'):\n"
             + "|||OPTIONS|||[\"Option 1\", \"Option 2\", \"Option 3\"]|||END_OPTIONS|||\n"
@@ -352,6 +531,7 @@ def chat_with_ai(req: ChatRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.post("/api/transcribe")
 async def transcribe_audio(file: UploadFile = File(...)):
     if not GEMINI_API_KEY:
@@ -373,6 +553,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.post("/api/chat-with-file")
 async def chat_with_file(
     user_email: str = Form(...),
@@ -390,6 +571,8 @@ async def chat_with_file(
     try:
         supabase = get_supabase()
         client = genai.Client(api_key=GEMINI_API_KEY)
+        profile = _get_user_onboarding_context(supabase, user_email)
+        personalisation_block = _format_personalisation_prompt(profile)
 
         file_bytes = await file.read()
         mime_type = file.content_type or "application/pdf"
@@ -423,6 +606,7 @@ async def chat_with_file(
 
         sys_instruction = (
             SYSTEM_PROMPTS[category]
+            + ("\n\n" + personalisation_block if personalisation_block else "")
             + "\nAnalyze the attached document (marksheet, scorecard, resume, or report) carefully—mention specific marks, subjects, strengths, and give practical guidance.\n"
             + "\nOUTPUT FORMAT RULE: Always append these two hidden blocks at the very end of your short reply:\n"
             + "1) Quick reply options (2 or 3 short user replies):\n"

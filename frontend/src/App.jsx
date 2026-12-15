@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import "./App.css";
+import OnboardingModal from "./OnboardingModal";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -7534,7 +7535,7 @@ function AuthModal({ mode, setMode, onClose, onSuccess }) {
         setError(data.detail || "Something went wrong.");
       } else {
         setMessage(data.message);
-        onSuccess(data.user);
+        onSuccess(data.user, data);
       }
     } catch {
       setError("Could not connect to backend. Check if FastAPI is running.");
@@ -7588,6 +7589,15 @@ function AuthModal({ mode, setMode, onClose, onSuccess }) {
 }
 
 export default function App() {
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+const [onboardingData, setOnboardingData] = useState(() => {
+  try {
+    const saved = localStorage.getItem("pathwise_user_needs");
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+});
   const [auth, setAuth] = useState(null);
   const [user, setUser] = useState(() => {
     try {
@@ -7925,7 +7935,7 @@ export default function App() {
         </>
       )}
       {top && !isChatView && !isProfileView && <button className="to-top" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑</button>}
-      {auth && <AuthModal mode={auth} setMode={setAuth} onClose={() => setAuth(null)} onSuccess={handleAuthSuccess} />}
+      {auth && <AuthModal mode={auth} setMode={setAuth} onClose={() => setAuth(null)} onSuccess={(u, meta) => { handleAuthSuccess(u); const savedPerUser = u?.email ? localStorage.getItem(`pathwise_onboarding_${u.email}`) : null; const isComplete = Boolean(meta?.onboarding_completed || savedPerUser); if (meta?.is_new_user || !isComplete) { setOnboardingOpen(true); } }} />}
       <CommandPaletteModal
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
@@ -7938,6 +7948,13 @@ export default function App() {
         onToggleTheme={toggleTheme}
         theme={theme}
       />
+      <OnboardingModal
+  open={onboardingOpen}
+  user={user}
+  initialData={onboardingData}
+  onClose={() => setOnboardingOpen(false)}
+  onSaved={(saved) => setOnboardingData(saved)}
+/>
       </div>
     </>
   );
