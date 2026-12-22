@@ -6400,6 +6400,23 @@ function Services({ onAuth, user, onOpenChat, onOpenServiceDetail }) {
       "Build habits, resilience and direction, one small step at a time.",
   };
 
+  // Move the card surface, but measure the stationary wrapper for stable tilt.
+  const handleCardMove = (event) => {
+    if (event.pointerType !== "mouse") return;
+    const shell = event.currentTarget;
+    const rect = shell.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    shell.style.setProperty("--pw-tilt-x", `${(0.5 - y) * 10}deg`);
+    shell.style.setProperty("--pw-tilt-y", `${(x - 0.5) * 10}deg`);
+  };
+
+  const resetCardMove = (event) => {
+    event.currentTarget.style.setProperty("--pw-tilt-x", "0deg");
+    event.currentTarget.style.setProperty("--pw-tilt-y", "0deg");
+  };
+
   return (
     <section id="services" className="section">
       <div className="wrap">
@@ -6408,122 +6425,48 @@ function Services({ onAuth, user, onOpenChat, onOpenServiceDetail }) {
           <p>Pick a counseling track to start your session or explore what's included.</p>
         </div>
 
-        <div
-          className="cards"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: "24px",
-            alignItems: "stretch",
-          }}
-        >
+        <div className="pw-motion-grid">
           {SERVICES.slice(0, 3).map((s) => (
-            <article
+            <div
               key={s.id || s.title}
-              className="card pw-blend-card"
-              onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
-              style={{
-                cursor: "pointer",
-                textAlign: "left",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                padding: "30px 28px",
-                borderRadius: "24px",
-                minHeight: "340px",
-              }}
+              className="pw-motion-shell"
+              onPointerMove={handleCardMove}
+              onPointerLeave={resetCardMove}
+              onPointerCancel={resetCardMove}
             >
-              <div style={{ width: "100%" }}>
-                <div
-                  className="tile"
-                  style={{
-                    width: "48px",
-                    height: "48px",
-                    borderRadius: "14px",
-                    background: "#78364b",
-                    color: "#f6dba7",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginBottom: "22px",
-                  }}
-                >
-                  <Icon name={s.icon} />
+              <article
+                className="pw-motion-card"
+                onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
+              >
+                <div className="pw-motion-content">
+                  <div className="pw-motion-icon">
+                    <Icon name={s.icon} />
+                  </div>
+                  <h3>{s.title}</h3>
+                  <p>{shortDescriptions[s.id] || s.text}</p>
                 </div>
 
-                <h3
-                  style={{
-                    margin: "0 0 12px",
-                    fontSize: "1.28rem",
-                    lineHeight: 1.3,
-                    color: "#4b1d2c",
-                    fontWeight: 700,
-                  }}
+                <div
+                  className="pw-motion-actions"
+                  onClick={(event) => event.stopPropagation()}
                 >
-                  {s.title}
-                </h3>
-
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: "0.93rem",
-                    lineHeight: 1.6,
-                    color: "#5f4d52",
-                  }}
-                >
-                  {shortDescriptions[s.id] || s.text}
-                </p>
-              </div>
-
-              <div
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                  marginTop: "24px",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  gap: "14px",
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => onOpenServiceDetail(s.id)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    padding: 0,
-                    color: "#4b1d2c",
-                    fontSize: "0.9rem",
-                    fontWeight: 700,
-                    textDecoration: "underline",
-                    textUnderlineOffset: "4px",
-                    cursor: "pointer",
-                  }}
-                >
-                  See what's included
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
-                  style={{
-                    background: "#78364b",
-                    color: "#fff8f9",
-                    border: "none",
-                    borderRadius: "999px",
-                    padding: "11px 24px",
-                    fontSize: "0.9rem",
-                    fontWeight: 600,
-                    whiteSpace: "nowrap",
-                    cursor: "pointer",
-                    boxShadow: "0 6px 16px rgba(120, 54, 75, 0.22)",
-                  }}
-                >
-                  Get started
-                </button>
-              </div>
-            </article>
+                  <button
+                    type="button"
+                    className="pw-motion-details"
+                    onClick={() => onOpenServiceDetail(s.id)}
+                  >
+                    See what's included
+                  </button>
+                  <button
+                    type="button"
+                    className="pw-motion-start"
+                    onClick={() => (user ? onOpenChat(s.id, "text") : onOpenServiceDetail(s.id))}
+                  >
+                    Get started
+                  </button>
+                </div>
+              </article>
+            </div>
           ))}
         </div>
       </div>
@@ -7852,6 +7795,191 @@ export default function App() {
         .pw-theme-dark .pw-blend-card:hover {
           background: linear-gradient(135deg, #4b1d2c 0%, #63273b 55%, #754a28 100%) !important;
           border-color: rgba(246, 219, 167, 0.55) !important;
+        }
+        /* Pathwise service cards: scoped 3D interaction */
+        .pw-motion-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 24px;
+          align-items: stretch;
+        }
+        .pw-motion-shell {
+          --pw-tilt-x: 0deg;
+          --pw-tilt-y: 0deg;
+          display: flex;
+          min-width: 0;
+          position: relative;
+        }
+        .pw-motion-card {
+          position: relative;
+          isolation: isolate;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          align-items: flex-start;
+          width: 100%;
+          min-width: 0;
+          min-height: 340px;
+          padding: 30px 28px;
+          gap: 24px;
+          text-align: left;
+          border-radius: 24px;
+          border: 1px solid rgba(120, 54, 75, 0.18);
+          background: linear-gradient(135deg, #fff9f6 0%, #f9ebd2 52%, #f3dce5 100%);
+          box-shadow: 0 10px 26px rgba(75, 29, 44, 0.08);
+          cursor: pointer;
+          transform: perspective(1000px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1);
+          transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.38s ease, border-color 0.38s ease;
+        }
+        .pw-motion-card::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          z-index: -1;
+          pointer-events: none;
+          background: linear-gradient(135deg, #dec08a 0%, #e2a1b3 35%, #e0cfe9 68%, #eddbad 100%);
+          opacity: 0;
+          transition: opacity 0.42s ease;
+        }
+        .pw-motion-content {
+          width: 100%;
+          min-width: 0;
+        }
+        .pw-motion-icon {
+          display: grid;
+          place-items: center;
+          width: 48px;
+          height: 48px;
+          border-radius: 14px;
+          background: var(--teal, #78364b);
+          color: #f6dba7;
+          margin-bottom: 22px;
+        }
+        .pw-motion-card h3 {
+          margin: 0 0 12px;
+          font-family: var(--display, Georgia, serif);
+          font-size: 1.3rem;
+          line-height: 1.3;
+          font-weight: 700;
+          color: var(--teal-d, #4b1d2c);
+          overflow-wrap: anywhere;
+        }
+        .pw-motion-card p {
+          margin: 0;
+          font-size: 0.95rem;
+          line-height: 1.65;
+          color: var(--muted, #68565d);
+          overflow-wrap: anywhere;
+        }
+        .pw-motion-actions {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+          width: 100%;
+        }
+        .pw-motion-details {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 6px 0;
+          border: 0;
+          background: none;
+          color: var(--teal-d, #4b1d2c);
+          font-size: 0.9rem;
+          font-weight: 700;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+        .pw-motion-start {
+          display: inline-flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 44px;
+          padding: 11px 24px;
+          border: 0;
+          border-radius: 999px;
+          background: var(--teal, #78364b);
+          color: #fff9f6;
+          font-size: 0.9rem;
+          font-weight: 600;
+          box-shadow: 0 6px 16px rgba(120, 54, 75, 0.22);
+        }
+        .pw-motion-card:focus-within {
+          border-color: rgba(120, 54, 75, 0.48);
+          box-shadow: 0 20px 36px rgba(120, 54, 75, 0.19);
+        }
+        .pw-motion-card:focus-within::before {
+          opacity: 1;
+        }
+        @media (hover: hover) and (pointer: fine) {
+          .pw-motion-shell:hover {
+            z-index: 1;
+          }
+          .pw-motion-shell:hover .pw-motion-card {
+            transform: perspective(1000px) translateY(-7px)
+              rotateX(var(--pw-tilt-x)) rotateY(var(--pw-tilt-y)) scale(1.018);
+            transition: transform 0.15s ease-out, box-shadow 0.38s ease, border-color 0.38s ease;
+            box-shadow: 0 25px 45px rgba(120, 54, 75, 0.23);
+            border-color: rgba(120, 54, 75, 0.34);
+          }
+          .pw-motion-shell:hover .pw-motion-card::before {
+            opacity: 1;
+          }
+          .pw-motion-shell .pw-motion-card:active {
+            transform: perspective(1000px) translateY(-2px) scale(0.987);
+            transition-duration: 0.12s;
+          }
+        }
+        @media (hover: none), (pointer: coarse) {
+          .pw-motion-card:active {
+            transform: scale(0.985);
+            transition-duration: 0.12s;
+          }
+          .pw-motion-card:active::before {
+            opacity: 1;
+          }
+        }
+        .pw-theme-dark .pw-motion-card {
+          background: linear-gradient(135deg, #3a1622, #4b1d2c, #5c3a21);
+          border-color: rgba(246, 219, 167, 0.28);
+        }
+        .pw-theme-dark .pw-motion-card::before {
+          background: linear-gradient(135deg, #512034, #763e58, #594052);
+        }
+        .pw-theme-dark .pw-motion-details {
+          color: #f6dba7;
+        }
+        @media (max-width: 960px) {
+          .pw-motion-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+        @media (max-width: 640px) {
+          .pw-motion-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+          }
+          .pw-motion-card {
+            min-height: 0;
+            padding: 24px;
+          }
+          .pw-motion-start {
+            width: 100%;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .pw-motion-grid .pw-motion-shell .pw-motion-card,
+          .pw-motion-grid .pw-motion-shell:hover .pw-motion-card,
+          .pw-motion-grid .pw-motion-shell .pw-motion-card:active {
+            transform: none;
+            transition: none;
+          }
+          .pw-motion-card::before {
+            transition: none;
+          }
         }
         .pw-theme-dark .pw-center {
           background: #2e111b !important;
