@@ -43,6 +43,7 @@ function CommandPaletteModal({ open, onClose, onJumpCategory, onJumpTool, onEnte
 
   return (
     <div
+      className="pw-palette-overlay"
       onClick={onClose}
       style={{
         position: "fixed",
@@ -88,7 +89,7 @@ function CommandPaletteModal({ open, onClose, onJumpCategory, onJumpTool, onEnte
           </button>
         </div>
 
-        <div style={{ maxHeight: "360px", overflowY: "auto", padding: "10px" }}>
+        <div className="pw-palette-list" style={{ maxHeight: "360px", overflowY: "auto", padding: "10px" }}>
           {filtered.length === 0 ? (
             <p style={{ padding: "18px", textAlign: "center", color: "#66585c", fontSize: "0.88rem", margin: 0 }}>
               No matching command found for "{query}".
@@ -178,7 +179,7 @@ function SmartScrollArea({ children, scrollRef, style, pillColor = "rgba(120, 54
   }, []);
 
   return (
-    <div style={{ position: "relative", flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+    <div className="pw-smart-scroll" style={{ position: "relative", flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
       <div
         ref={elRef}
         onScroll={handleScroll}
@@ -552,7 +553,7 @@ function CareerInteractiveToolCard({ tool, sending, onGenerate, onSwitchBack }) 
       {/* TOOL 1: STREAM & CAREER FINDER */}
       {tool.id === "career_finder" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             <div>
               <label style={labelStyle}>Current Class / Stage</label>
               <select value={educationStage} onChange={(e) => setEducationStage(e.target.value)} style={inputBoxStyle}>
@@ -799,7 +800,7 @@ function CareerInteractiveToolCard({ tool, sending, onGenerate, onSwitchBack }) 
             </button>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "10px" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "10px" }}>
             {skillBreakdown.map((item) => (
               <div
                 key={item.skill}
@@ -845,7 +846,7 @@ function CareerInteractiveToolCard({ tool, sending, onGenerate, onSwitchBack }) 
       {/* TOOL 3: EXAM & STUDY PLANNER */}
       {tool.id === "study_planner" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             <div>
               <label style={labelStyle}>Target Exam or Semester Goal</label>
               <input
@@ -1124,7 +1125,7 @@ function BusinessInteractiveToolCard({ tool, onGenerate, sending, onSwitchBack }
       {/* 1. BUSINESS STRATEGY BUILDER */}
       {tool.id === "strategy_builder" && (
         <form onSubmit={handleRunStrategyBuilder} style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
             <div>
               <label style={labelStyle}>Business Type / Niche</label>
               <input
@@ -1230,7 +1231,7 @@ function BusinessInteractiveToolCard({ tool, onGenerate, sending, onSwitchBack }
       {/* 3. STOCK & INVENTORY MANAGER */}
       {tool.id === "inventory_manager" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "10px" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "10px" }}>
             {[
               { label: "TOTAL PRODUCTS", val: totalProducts },
               { label: "TOTAL UNITS", val: totalUnits },
@@ -1257,6 +1258,7 @@ function BusinessInteractiveToolCard({ tool, onGenerate, sending, onSwitchBack }
           </div>
 
           <form
+            className="pw-stock-form"
             onSubmit={handleAddStockItem}
             style={{
               background: "#fcf8f9",
@@ -1483,7 +1485,7 @@ function BusinessInteractiveToolCard({ tool, onGenerate, sending, onSwitchBack }
       {/* 5. BREAK-EVEN & MARGIN CALC */}
       {tool.id === "breakeven_calc" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
             <div>
               <label style={labelStyle}>Cost Price per Unit (₹)</label>
               <input
@@ -1516,7 +1518,7 @@ function BusinessInteractiveToolCard({ tool, onGenerate, sending, onSwitchBack }
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "10px" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "10px" }}>
             <div style={{ background: "#fcf7f8", border: "1px solid rgba(120, 54, 75, 0.16)", borderRadius: "14px", padding: "13px" }}>
               <span style={{ display: "block", fontSize: "0.68rem", fontWeight: 700, color: "#66585c" }}>PROFIT / UNIT</span>
               <strong style={{ display: "block", fontSize: "1.22rem", color: profitPerUnit >= 0 ? "#4b1d2c" : "#b91c1c", marginTop: "4px" }}>
@@ -1759,7 +1761,7 @@ function SelfDevInteractiveToolCard({ tool, onGenerate, sending, onSwitchBack })
 
       {tool.id === "habit_builder" && (
         <form onSubmit={handleRunHabitTool} style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             <div>
               <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#4b1d2c", marginBottom: "5px" }}>
                 Wake-Up Time
@@ -1922,7 +1924,7 @@ function SelfDevInteractiveToolCard({ tool, onGenerate, sending, onSwitchBack })
             />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", alignItems: "center" }}>
+          <div className="pw-tool-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", alignItems: "center" }}>
             <div>
               <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#4b1d2c", marginBottom: "6px" }}>
                 Target Timeline
@@ -2205,9 +2207,9 @@ function Navbar({
 
   return (
     <>
-      <header className={`nav ${solid || view !== "home" ? "solid" : ""}`}>
+      <header className={`nav pw-main-nav ${solid || view !== "home" ? "solid" : ""}`}>
         <div
-          className="wrap nav-in"
+          className="wrap nav-in pw-nav-layout"
           style={{
             display: "flex",
             alignItems: "center",
@@ -2255,10 +2257,12 @@ function Navbar({
           </nav>
 
           {/* Right: Compact Search + Profile Pill / Auth + Slide-Out Drawer Trigger */}
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+          <div className="pw-nav-actions" style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
             <button
               type="button"
+              className="pw-nav-search"
               onClick={onOpenPalette}
+              aria-label="Search Pathwise"
               title="Quick Command Search (Ctrl+K)"
               style={{
                 display: "inline-flex",
@@ -2276,13 +2280,15 @@ function Navbar({
                 whiteSpace: "nowrap",
               }}
             >
-              <span>⌘K</span>
+              <span className="pw-nav-search-shortcut">⌘K</span>
+              <span className="pw-nav-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></span>
               <span className="pw-hide-mobile">Search</span>
             </button>
 
             {user ? (
               <button
                 type="button"
+                className="pw-nav-profile"
                 onClick={() => setDrawerOpen(true)}
                 title="Open Dashboard Drawer"
                 style={{
@@ -2353,7 +2359,9 @@ function Navbar({
 
             <button
               type="button"
+              className="pw-nav-menu"
               onClick={() => setDrawerOpen(true)}
+              aria-expanded={drawerOpen}
               aria-label="Open menu drawer"
               title="Menu & Settings"
               style={{
@@ -2395,6 +2403,7 @@ function Navbar({
           }}
         >
           <aside
+            className="pw-nav-drawer"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "320px",
@@ -2733,7 +2742,7 @@ function AboutUsPage({ onBackHome, onOpenChat, onAuth, user }) {
           className="wrap"
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
             gap: "22px",
             textAlign: "left",
           }}
@@ -2811,7 +2820,7 @@ function AboutUsPage({ onBackHome, onOpenChat, onAuth, user }) {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(245px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))",
               gap: "22px",
             }}
           >
@@ -3119,7 +3128,7 @@ function UserProfileView({ user, onBackToChat, onBackServices, onLogout, xp = 12
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))",
             gap: "14px",
             marginBottom: "24px",
           }}
@@ -3164,7 +3173,7 @@ function UserProfileView({ user, onBackToChat, onBackServices, onLogout, xp = 12
               Active Streak: {streak} Days
             </span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "10px", alignItems: "end", height: "110px", paddingTop: "8px" }}>
+          <div className="pw-profile-week-chart" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "10px", alignItems: "end", height: "110px", paddingTop: "8px" }}>
             {[
               { day: "Mon", val: 45 },
               { day: "Tue", val: 62 },
@@ -3191,7 +3200,7 @@ function UserProfileView({ user, onBackToChat, onBackServices, onLogout, xp = 12
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "18px", textAlign: "left" }}>
+        <div className="pw-profile-two-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "18px", textAlign: "left" }}>
           <div style={{ background: "#faf4f4", border: "1px solid rgba(120, 54, 75, 0.1)", borderRadius: "16px", padding: "18px" }}>
             <h3 style={{ margin: "0 0 12px", fontSize: "1.05rem", color: "#78364b" }}>Sessions by Counselor</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.9rem" }}>
@@ -3247,6 +3256,73 @@ function UserProfileView({ user, onBackToChat, onBackServices, onLogout, xp = 12
   );
 }
 
+/* Mobile-only persistent workspace navigation; desktop controls stay unchanged. */
+function MobileWorkspaceHeader({
+  toolActive, title, mobileTab, onTab, roadmapCount, counsellingMode, onMode,
+  drawerOpen, onDrawer, onBack, theme, onToggleTheme, mentorLang, onLanguage,
+  onOpenPalette, onSummary, pomoMin, pomoSec, pomoRunning, onTimerToggle, onTimerReset,
+}) {
+  const optionsRef = useRef(null);
+  const closeOptions = () => { if (optionsRef.current) optionsRef.current.open = false; };
+  const selectTab = (tab) => { closeOptions(); onTab(tab); };
+  return (
+    <header className="pw-workspace-mobile-header">
+      <div className="pw-workspace-mobile-top">
+        <button type="button" className="pw-mobile-icon-button" onClick={onBack} aria-label={toolActive ? "Back to chat" : "Back to Pathwise"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <div className="pw-workspace-mobile-brand">
+          <span><span className="logo-mark"><Icon name="spark" /></span>Pathwise</span>
+          <small title={title}>{title}</small>
+        </div>
+        <button type="button" className="pw-mobile-icon-button" aria-label={drawerOpen ? "Close chat history and tools" : "Open chat history and tools"} aria-expanded={drawerOpen} onClick={onDrawer}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+      {!toolActive && (
+        <div className="pw-workspace-mobile-tabs" role="group" aria-label="Workspace view">
+          <button type="button" aria-pressed={mobileTab === "chat"} onClick={() => selectTab("chat")}>Chat</button>
+          <button type="button" aria-pressed={mobileTab === "roadmap"} onClick={() => selectTab("roadmap")}>Roadmap{roadmapCount > 0 ? ` (${roadmapCount})` : ""}</button>
+        </div>
+      )}
+      <div className="pw-workspace-mobile-controls">
+        {!toolActive && mobileTab === "chat" && (
+          <div className="pw-mobile-mode-switch" role="group" aria-label="Counselling mode">
+            <button type="button" aria-pressed={counsellingMode === "text"} onClick={() => onMode("text")}>Text</button>
+            <button type="button" aria-pressed={counsellingMode === "avatar"} onClick={() => onMode("avatar")}>Voice mentor</button>
+          </div>
+        )}
+        <details className="pw-workspace-mobile-options" ref={optionsRef}>
+          <summary aria-label="Session settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+            <span>Options</span>
+          </summary>
+          <div className="pw-workspace-mobile-option-panel">
+            {!toolActive && (
+              <>
+                <span className="pw-mobile-option-label">Mentor language</span>
+                <div className="pw-mobile-mode-switch" role="group" aria-label="Mentor language">
+                  {["English", "Hinglish"].map((lang) => (
+                    <button key={lang} type="button" aria-pressed={mentorLang === lang} onClick={() => onLanguage(lang)}>{lang}</button>
+                  ))}
+                </div>
+                <button type="button" onClick={() => { closeOptions(); onSummary(); }}>Session summary</button>
+              </>
+            )}
+            <div className="pw-mobile-timer">
+              <span>Focus timer · {pomoMin}:{pomoSec}</span>
+              <button type="button" onClick={onTimerToggle} aria-label={pomoRunning ? "Pause timer" : "Start timer"}>{pomoRunning ? "Pause" : "Start"}</button>
+              <button type="button" onClick={onTimerReset}>Reset</button>
+            </div>
+            <button type="button" onClick={() => { closeOptions(); onOpenPalette(); }}>Search tools</button>
+            <button type="button" onClick={() => { closeOptions(); onToggleTheme(); }}>{theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}</button>
+          </div>
+        </details>
+      </div>
+    </header>
+  );
+}
+
 function AICounselorWorkspace({
   user,
   category,
@@ -3286,7 +3362,7 @@ function AICounselorWorkspace({
     }
   });
 
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(() => typeof window === "undefined" || !window.matchMedia("(max-width: 960px)").matches);
   const [sessions, setSessions] = useState([]);
   const [activeSessionId, setActiveSessionId] = useState(makeSessionId);
   const [messages, setMessages] = useState([]);
@@ -3312,7 +3388,46 @@ function AICounselorWorkspace({
     setTimeout(() => setToastMsg(""), 3800);
   };
 
+  const workspaceRef = useRef(null);
   const chatScrollBoxRef = useRef(null);
+
+  const closeMobileDrawer = () => {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 960px)").matches) setDrawerOpen(false);
+  };
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 960px)");
+    const syncDrawer = () => setDrawerOpen(!query.matches);
+    const updateViewport = () => {
+      const viewport = window.visualViewport;
+      const element = workspaceRef.current;
+      if (!element) return;
+      if (query.matches && viewport && Math.abs(viewport.scale - 1) < 0.01) {
+        element.style.setProperty("--pw-mobile-viewport-height", `${Math.round(viewport.height)}px`);
+      } else {
+        element.style.removeProperty("--pw-mobile-viewport-height");
+      }
+    };
+    const onBreakpoint = () => { syncDrawer(); updateViewport(); };
+    query.addEventListener("change", onBreakpoint);
+    window.visualViewport?.addEventListener("resize", updateViewport);
+    window.addEventListener("resize", updateViewport);
+    updateViewport();
+    return () => {
+      query.removeEventListener("change", onBreakpoint);
+      window.visualViewport?.removeEventListener("resize", updateViewport);
+      window.removeEventListener("resize", updateViewport);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape" && window.matchMedia("(max-width: 960px)").matches) setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [drawerOpen]);
   const recognitionRef = useRef(null);
   const audioCtxRef = useRef(null);
   const animIdRef = useRef(null);
@@ -3407,7 +3522,7 @@ function AICounselorWorkspace({
   };
 
   useEffect(() => {
-    if (initialTool) setActiveTool(initialTool);
+    if (initialTool) { setActiveTool(initialTool); setMobileTab("chat"); closeMobileDrawer(); }
   }, [initialTool]);
 
   useEffect(() => {
@@ -3430,6 +3545,7 @@ function AICounselorWorkspace({
 
   useEffect(() => {
     const freshId = makeSessionId();
+    setMobileTab("chat");
     setActiveSessionId(freshId);
     setActiveTool(initialTool || null);
     setMessages([]);
@@ -3620,6 +3736,8 @@ function AICounselorWorkspace({
   };
 
   const handleNewChat = () => {
+    closeMobileDrawer();
+    setMobileTab("chat");
     stopAvatarSpeech();
     const newId = makeSessionId();
     setActiveSessionId(newId);
@@ -3633,6 +3751,8 @@ function AICounselorWorkspace({
   };
 
   const handleSelectTool = (tool) => {
+    closeMobileDrawer();
+    setMobileTab("chat");
     stopAvatarSpeech();
     const newId = makeSessionId();
     setActiveSessionId(newId);
@@ -3939,6 +4059,16 @@ function AICounselorWorkspace({
       ? SELF_DEV_TOOLS
       : [];
 
+  const handleWorkspaceBack = () => {
+    if (isToolView) {
+      setActiveTool(null);
+      setMobileTab("chat");
+    } else {
+      stopAvatarSpeech();
+      onBackHome();
+    }
+  };
+
   const drawerToolsHeading =
     category === "career"
       ? "Student Tools"
@@ -3948,6 +4078,7 @@ function AICounselorWorkspace({
 
   return (
     <section
+      ref={workspaceRef}
       className="pw-workspace"
       style={{
         position: "fixed",
@@ -4057,6 +4188,32 @@ function AICounselorWorkspace({
         </div>
       )}
 
+      <MobileWorkspaceHeader
+        toolActive={isToolView}
+        title={isToolView ? activeTool.shortName : meta.name}
+        mobileTab={mobileTab}
+        onTab={setMobileTab}
+        roadmapCount={roadmap.length}
+        counsellingMode={counsellingMode}
+        onMode={setCounsellingMode}
+        drawerOpen={drawerOpen}
+        onDrawer={() => setDrawerOpen((previous) => !previous)}
+        onBack={handleWorkspaceBack}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        mentorLang={mentorLang}
+        onLanguage={setMentorLang}
+        onOpenPalette={onOpenPalette}
+        onSummary={() => setSummaryOpen(true)}
+        pomoMin={pomoMin}
+        pomoSec={pomoSec}
+        pomoRunning={pomoRunning}
+        onTimerToggle={() => setPomoRunning((previous) => !previous)}
+        onTimerReset={() => { setPomoRunning(false); setPomoMode("focus"); setPomoSeconds(25 * 60); }}
+      />
+
+      {drawerOpen && <button type="button" className="pw-mobile-drawer-backdrop" aria-label="Close chat history and tools" onClick={() => setDrawerOpen(false)} />}
+
       {/* LEFT COLLAPSIBLE DRAWER — FULL BURGUNDY THEME WITH ALL TOOLS */}
       <aside
         className={`pw-drawer ${drawerOpen ? "is-open" : ""}`}
@@ -4093,6 +4250,7 @@ function AICounselorWorkspace({
           <span style={{ fontSize: "1.28rem", fontWeight: 700, color: "#f6dba7", letterSpacing: "0.01em" }}>
             Pathwise AI
           </span>
+          <button type="button" className="pw-mobile-drawer-close" onClick={() => setDrawerOpen(false)} aria-label="Close chat history and tools">×</button>
         </div>
 
         <button
@@ -4214,6 +4372,8 @@ function AICounselorWorkspace({
                 <div
                   key={s.session_id}
                   onClick={() => {
+                    closeMobileDrawer();
+                    setMobileTab("chat");
                     setActiveTool(null);
                     setActiveSessionId(s.session_id);
                   }}
@@ -4350,6 +4510,7 @@ function AICounselorWorkspace({
         }}
       >
         <div
+          className="pw-desktop-workspace-header"
           style={{
             padding: "12px 18px",
             borderBottom: "1px solid #f0e4e7",
@@ -4508,52 +4669,6 @@ function AICounselorWorkspace({
 
             {!isToolView && (
               <div
-                className="pw-mobile-tabs"
-                style={{
-                  display: "none",
-                  background: "#f4e6ea",
-                  border: "1px solid rgba(120, 54, 75, 0.2)",
-                  borderRadius: "999px",
-                  padding: "3px",
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setMobileTab("chat")}
-                  style={{
-                    border: "none",
-                    borderRadius: "999px",
-                    padding: "5px 11px",
-                    fontSize: "0.76rem",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    background: mobileTab === "chat" ? "#78364b" : "transparent",
-                    color: mobileTab === "chat" ? "#fff" : "#5e2c3c",
-                  }}
-                >
-                  Chat
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileTab("roadmap")}
-                  style={{
-                    border: "none",
-                    borderRadius: "999px",
-                    padding: "5px 11px",
-                    fontSize: "0.76rem",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    background: mobileTab === "roadmap" ? "#78364b" : "transparent",
-                    color: mobileTab === "roadmap" ? "#fff" : "#5e2c3c",
-                  }}
-                >
-                  Roadmap ({roadmap.length})
-                </button>
-              </div>
-            )}
-
-            {!isToolView && (
-              <div
                 title="Mentor Language"
                 style={{
                   display: "inline-flex",
@@ -4656,14 +4771,7 @@ function AICounselorWorkspace({
 
             <button
               type="button"
-              onClick={() => {
-                if (isToolView) {
-                  setActiveTool(null);
-                } else {
-                  stopAvatarSpeech();
-                  onBackHome();
-                }
-              }}
+              onClick={handleWorkspaceBack}
               style={{
                 background: "#fdf7f8",
                 border: "1px solid rgba(120, 54, 75, 0.25)",
@@ -4725,6 +4833,7 @@ function AICounselorWorkspace({
           <>
             {counsellingMode === "avatar" ? (
               <div
+                className="pw-voice-session"
                 style={{
                   flex: 1,
                   display: "flex",
@@ -4738,6 +4847,7 @@ function AICounselorWorkspace({
                 }}
               >
                 <div
+                  className="pw-voice-card"
                   style={{
                     width: "100%",
                     maxWidth: "565px",
@@ -4751,8 +4861,10 @@ function AICounselorWorkspace({
                     position: "relative",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", gap: "8px", flexWrap: "wrap" }}>
+                  <div className="pw-voice-controls" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", gap: "8px", flexWrap: "wrap" }}>
                     <span
+                      className="pw-voice-status"
+                      role="status"
                       style={{
                         display: "inline-flex",
                         alignItems: "center",
@@ -4780,6 +4892,9 @@ function AICounselorWorkspace({
                     </span>
 
                     <div
+                      className="pw-voice-mentor-switch"
+                      role="group"
+                      aria-label="Select voice mentor"
                       style={{
                         display: "inline-flex",
                         background: "rgba(255, 255, 255, 0.12)",
@@ -4791,6 +4906,7 @@ function AICounselorWorkspace({
                       <button
                         type="button"
                         onClick={() => handleSwitchAvatar("female")}
+                        aria-pressed={avatarGender === "female"}
                         style={{
                           border: "none",
                           borderRadius: "999px",
@@ -4807,6 +4923,7 @@ function AICounselorWorkspace({
                       <button
                         type="button"
                         onClick={() => handleSwitchAvatar("male")}
+                        aria-pressed={avatarGender === "male"}
                         style={{
                           border: "none",
                           borderRadius: "999px",
@@ -4822,13 +4939,14 @@ function AICounselorWorkspace({
                       </button>
                     </div>
 
-                    <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <div className="pw-voice-settings" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                       <div style={{ display: "inline-flex", background: "rgba(255, 255, 255, 0.12)", borderRadius: "999px", padding: "2px" }}>
                         {[0.9, 1, 1.15].map((spd) => (
                           <button
                             key={spd}
                             type="button"
                             onClick={() => setVoiceSpeed(spd)}
+                            aria-pressed={voiceSpeed === spd}
                             style={{
                               border: "none",
                               borderRadius: "999px",
@@ -4848,6 +4966,7 @@ function AICounselorWorkspace({
                         type="button"
                         onClick={() => speakAvatarReply(latestAssistantMsg, avatarGender)}
                         title="Replay avatar voice"
+                        aria-label="Replay avatar voice"
                         style={{
                           background: "rgba(255, 255, 255, 0.12)",
                           border: "1px solid rgba(248, 227, 186, 0.3)",
@@ -4868,6 +4987,8 @@ function AICounselorWorkspace({
                           if (voiceEnabled) stopAvatarSpeech();
                           setVoiceEnabled((v) => !v);
                         }}
+                        aria-pressed={voiceEnabled}
+                        aria-label={voiceEnabled ? "Mute voice" : "Unmute voice"}
                         style={{
                           background: voiceEnabled ? "rgba(246, 219, 167, 0.24)" : "rgba(255, 255, 255, 0.08)",
                           border: "1px solid rgba(248, 227, 186, 0.35)",
@@ -4891,10 +5012,10 @@ function AICounselorWorkspace({
                     isThinking={sending}
                   />
 
-                  <h3 style={{ margin: "0 0 4px", fontSize: "1.15rem", color: "#fff" }}>
+                  <h3 className="pw-voice-mentor-name" style={{ margin: "0 0 4px", fontSize: "1.15rem", color: "#fff" }}>
                     {mentorName} • Your Pathwise Mentor
                   </h3>
-                  <p style={{ margin: "0 0 12px", fontSize: "0.81rem", color: "rgba(255, 240, 243, 0.78)" }}>
+                  <p className="pw-voice-helper" style={{ margin: "0 0 12px", fontSize: "0.81rem", color: "rgba(255, 240, 243, 0.78)" }}>
                     {isAvatarSpeaking
                       ? `Listen to ${mentorName}'s guidance below...`
                       : isListening
@@ -4903,6 +5024,7 @@ function AICounselorWorkspace({
                   </p>
 
                   <div
+                    className="pw-voice-caption"
                     style={{
                       background: "rgba(255, 255, 255, 0.1)",
                       border: "1px solid rgba(248, 227, 186, 0.24)",
@@ -4923,7 +5045,7 @@ function AICounselorWorkspace({
                   </div>
 
                   {!sending && activeOptions.length > 0 && (
-                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "7px", marginTop: "12px" }}>
+                    <div className="pw-voice-quick-replies" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "7px", marginTop: "12px" }}>
                       {activeOptions.slice(0, 3).map((opt) => (
                         <button
                           type="button"
@@ -5099,6 +5221,7 @@ function AICounselorWorkspace({
                       return (
                         <div
                           key={m.id}
+                          className="pw-chat-message"
                           style={{
                             alignSelf: isUser ? "flex-end" : "flex-start",
                             background: isUser ? "#78364b" : "#faf3f4",
@@ -5197,6 +5320,7 @@ function AICounselorWorkspace({
             )}
 
             <form
+              className="pw-chat-composer"
               onSubmit={(e) => { e.preventDefault(); sendMessage(); }}
               style={{ padding: "12px 20px", borderTop: "1px solid #f0e4e7", display: "flex", gap: "10px", alignItems: "center", background: "#fff" }}
             >
@@ -5212,6 +5336,7 @@ function AICounselorWorkspace({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 title="Upload marksheet, resume, PDF or image"
+                aria-label="Attach a file"
                 disabled={sending || isListening}
                 style={{
                   width: "44px",
@@ -5234,6 +5359,7 @@ function AICounselorWorkspace({
 
               {isListening ? (
                 <div
+                  className="pw-composer-listening"
                   style={{
                     flex: 1,
                     height: "46px",
@@ -5247,7 +5373,7 @@ function AICounselorWorkspace({
                     gap: "12px",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "3px", height: "28px", flex: 1, justifyContent: "center" }}>
+                  <div className="pw-composer-listening-wave" style={{ display: "flex", alignItems: "center", gap: "3px", height: "28px", flex: 1, justifyContent: "center" }}>
                     {audioBars.map((height, idx) => (
                       <span
                         key={idx}
@@ -5261,7 +5387,7 @@ function AICounselorWorkspace({
                       />
                     ))}
                   </div>
-                  <span style={{ fontSize: "0.78rem", color: "#78364b", fontWeight: 600, whiteSpace: "nowrap" }}>
+                  <span className="pw-composer-listening-label" style={{ fontSize: "0.78rem", color: "#78364b", fontWeight: 600, whiteSpace: "nowrap" }}>
                     Tap stop to finish
                   </span>
                 </div>
@@ -5294,6 +5420,7 @@ function AICounselorWorkspace({
                 type="button"
                 onClick={toggleVoiceMic}
                 title={isListening ? "Stop recording" : "Speak to type"}
+                aria-label={isListening ? "Stop recording" : "Speak to type"}
                 disabled={sending}
                 style={{
                   width: "44px",
@@ -5324,11 +5451,14 @@ function AICounselorWorkspace({
 
               <button
                 type="submit"
-                className="btn solid"
+                className="btn solid pw-composer-send"
+                aria-label={sending ? "Sending message" : "Send message"}
+                data-sending={String(sending)}
                 disabled={sending || isListening || (!input.trim() && !selectedFile)}
                 style={{ borderRadius: "12px", padding: "0 22px", height: "44px" }}
               >
-                {sending ? "..." : "Send"}
+                <span className="pw-send-text">{sending ? "..." : "Send"}</span>
+                <span className="pw-mobile-send-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>
               </button>
             </form>
           </>
@@ -5663,12 +5793,12 @@ function ProgressPeekSection() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 310px), 1fr))",
             gap: "28px",
             alignItems: "center",
           }}
         >
-          <div
+          <div className="pw-progress-rings"
             style={{
               background: "linear-gradient(155deg, #4b1d2c 0%, #63283c 60%, #78364b 100%)",
               borderRadius: "22px",
@@ -6129,7 +6259,7 @@ function Why({ onOpenPage }) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))",
             gap: "26px",
             paddingTop: "8px",
           }}
@@ -6409,7 +6539,7 @@ function JourneyDiagramSection({ onOpenPage, onEnterDemo }) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))",
             gap: "28px",
             alignItems: "start",
             position: "relative",
@@ -6485,7 +6615,7 @@ function BeforeAfterSection({ onEnterDemo }) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
             gap: "32px",
             borderTop: "1px solid rgba(120, 54, 75, 0.16)",
             borderBottom: "1px solid rgba(120, 54, 75, 0.16)",
@@ -6565,7 +6695,7 @@ function ReviewsPage({ onBackHome, onEnterDemo }) {
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "18px", marginBottom: "32px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "18px", marginBottom: "32px" }}>
           {filteredStories.map((t) => (
             <div key={t.id} className="pw-blend-card" style={{ borderRadius: "20px", padding: "22px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "14px" }}>
               <p style={{ margin: 0, fontSize: "0.96rem", color: "#3d2f34", lineHeight: 1.65 }}>"{t.quote}"</p>
@@ -6727,7 +6857,7 @@ function ServiceDetailPage({ initialTrack = "career", onBackHome, onJumpTool, on
         <h2 style={{ margin: "0 0 14px", fontSize: "1.35rem", color: "#4b1d2c" }}>
           Interactive Tools Included ({toolsList.length})
         </h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "16px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "16px" }}>
           {toolsList.map((tool) => (
             <div
               key={tool.id}
@@ -6921,7 +7051,7 @@ function ResourcesPage({ onBackHome, onOpenChat, onEnterDemo, user }) {
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "18px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "18px" }}>
           {items.map((item) => (
             <article
               key={item.id}
@@ -7069,7 +7199,7 @@ function PlansFaqPage({ onBackHome, onEnterDemo, onAuth, user }) {
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "20px", maxWidth: "820px", margin: "0 auto 40px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "20px", maxWidth: "820px", margin: "0 auto 40px" }}>
           <div className="pw-blend-card" style={{ borderRadius: "22px", padding: "26px" }}>
             <h3 style={{ margin: "0 0 6px", color: "#2b2124" }}>Explorer (Free)</h3>
             <div style={{ fontSize: "2rem", fontWeight: 800, color: "#78364b", marginBottom: "12px" }}>₹0</div>
@@ -8053,31 +8183,275 @@ export default function App() {
           background: #2e111b !important;
           color: #f8ecef !important;
         }
-        @media (max-width: 900px) {
-          .pw-workspace {
-            padding: 8px !important;
-            gap: 0 !important;
+        /* Step 2: mobile UI — all desktop-only controls stay in place. */
+        .pw-workspace-mobile-header,
+        .pw-mobile-drawer-backdrop,
+        .pw-mobile-drawer-close,
+        .pw-nav-search-icon,
+        .pw-mobile-send-icon {
+          display: none;
+        }
+        @media (max-width: 960px) {
+          /* Compact, accessible homepage navigation. */
+          .pw-hide-mobile { display: none !important; }
+          .pw-main-nav {
+            background: #fff9f6;
+            border-bottom: 1px solid rgba(120, 54, 75, 0.12);
+            z-index: 60;
           }
-          .pw-drawer {
-            position: fixed !important;
-            top: 8px !important;
-            left: 8px !important;
-            bottom: 8px !important;
-            z-index: 50 !important;
+          .pw-main-nav .pw-nav-layout {
+            width: calc(100% - 32px);
+            max-width: 100%;
+            height: 62px !important;
+            min-height: 62px !important;
+            gap: 8px !important;
           }
-          .pw-center {
-            margin-right: 0 !important;
-          }
-          .pw-roadmap {
-            width: 100% !important;
-            min-width: 100% !important;
-          }
-          .pw-hide-mobile {
-            display: none !important;
-          }
-          .pw-mobile-tabs {
+          .pw-main-nav .logo { font-size: 1.34rem; gap: 8px; margin-right: 0 !important; }
+          .pw-main-nav .logo-mark { width: 34px; height: 34px; flex-shrink: 0; }
+          .pw-main-nav .pw-nav-actions { gap: 8px !important; }
+          .pw-main-nav .pw-nav-profile { display: none !important; }
+          .pw-main-nav .pw-nav-search,
+          .pw-main-nav .pw-nav-menu {
+            min-width: 44px !important;
+            width: 44px !important;
+            height: 44px !important;
+            padding: 0 !important;
             display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px !important;
           }
+          .pw-main-nav .pw-nav-search-shortcut { display: none; }
+          .pw-nav-search-icon { display: inline-flex; align-items: center; justify-content: center; }
+          .pw-nav-search-icon svg, .pw-mobile-icon-button svg, .pw-mobile-send-icon svg, .pw-workspace-mobile-options svg {
+            width: 22px; height: 22px; fill: none; stroke: currentColor;
+            stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+          }
+          .pw-nav-drawer { max-height: 100dvh; overscroll-behavior: contain; padding-bottom: max(20px, env(safe-area-inset-bottom)) !important; }
+          .pw-nav-drawer button { min-height: 44px; }
+          .pw-theme-dark .pw-main-nav { background: #32131f !important; border-color: #5c3443; }
+          .pw-theme-dark .pw-main-nav .logo { color: #f6dba7; }
+
+          /* Workspace: one visible panel at a time, navigation is always reachable. */
+          .pw-workspace {
+            flex-direction: column !important;
+            height: var(--pw-mobile-viewport-height, 100dvh) !important;
+            top: 0 !important;
+            bottom: auto !important;
+            padding: 0 !important;
+            gap: 0 !important;
+            min-width: 0;
+            background: #fff9f6 !important;
+          }
+          .pw-workspace-mobile-header {
+            position: relative;
+            z-index: 22;
+            display: flex;
+            flex-direction: column;
+            flex: 0 0 auto;
+            gap: 7px;
+            padding: max(8px, env(safe-area-inset-top)) 12px 10px;
+            background: #fff9f6;
+            border-bottom: 1px solid rgba(120, 54, 75, 0.15);
+          }
+          .pw-workspace-mobile-top { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 8px; align-items: center; }
+          .pw-mobile-icon-button {
+            width: 44px; height: 44px; display: grid; place-items: center;
+            background: #fff; color: #78354a; border: 1px solid #ead5dc; border-radius: 12px;
+          }
+          .pw-workspace-mobile-brand { text-align: center; min-width: 0; color: #78354a; }
+          .pw-workspace-mobile-brand > span { display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 1.24rem/1.2 var(--display, Georgia, serif); }
+          .pw-workspace-mobile-brand .logo-mark { width: 25px; height: 25px; flex-shrink: 0; }
+          .pw-workspace-mobile-brand .logo-mark .icon { width: 15px; height: 15px; }
+          .pw-workspace-mobile-brand small { display: block; font-size: 0.7rem; line-height: 1.35; margin-top: 2px; color: #68565d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .pw-workspace-mobile-tabs, .pw-mobile-mode-switch {
+            display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; padding: 3px;
+            background: #f6e4e9; border: 1px solid #e9d2db; border-radius: 999px; min-width: 0;
+          }
+          .pw-workspace-mobile-tabs button, .pw-mobile-mode-switch button {
+            min-height: 38px; padding: 4px 7px; border-radius: 999px; color: #78354a; font-size: 0.82rem; font-weight: 650; white-space: nowrap;
+          }
+          .pw-workspace-mobile-tabs button[aria-pressed="true"], .pw-mobile-mode-switch button[aria-pressed="true"] { color: #fff; background: #78354a; }
+          .pw-workspace-mobile-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+          .pw-workspace-mobile-controls > .pw-mobile-mode-switch { flex: 1; }
+          .pw-workspace-mobile-options { position: relative; }
+          .pw-workspace-mobile-options summary {
+            list-style: none; display: flex; align-items: center; gap: 4px;
+            cursor: pointer; min-height: 42px; padding: 0 9px; border: 1px solid #ead5dc; border-radius: 12px; color: #78354a; font-size: 0.77rem;
+          }
+          .pw-workspace-mobile-options summary::-webkit-details-marker { display: none; }
+          .pw-workspace-mobile-options summary svg { width: 18px; height: 18px; }
+          .pw-workspace-mobile-option-panel {
+            position: absolute; right: 0; top: calc(100% + 9px); z-index: 30; width: min(310px, calc(100vw - 24px));
+            padding: 14px; display: grid; gap: 9px; max-height: min(60dvh, 420px); overflow-y: auto;
+            background: #fff9f6; color: #4a2131; border: 1px solid #e8d0d9; border-radius: 16px; box-shadow: 0 16px 32px rgba(74, 33, 49, 0.18);
+          }
+          .pw-mobile-option-label { font-weight: 600; font-size: 0.81rem; }
+          .pw-workspace-mobile-option-panel > button { min-height: 44px; padding: 10px; text-align: left; background: #f7eaed; border-radius: 9px; font-size: 0.85rem; }
+          .pw-mobile-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; }
+          .pw-mobile-timer span { flex-basis: 100%; }
+          .pw-mobile-timer button { flex: 1; min-height: 44px; border-radius: 10px; background: #f6e4e9; color: #78354a; font-weight: 600; }
+          .pw-desktop-workspace-header { display: none !important; }
+          .pw-workspace .pw-center,
+          .pw-workspace .pw-roadmap {
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            flex: 1 1 0 !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            animation: none !important;
+          }
+          .pw-workspace .pw-center { background: #fff9f6; }
+          .pw-workspace .pw-roadmap { padding: 16px 14px max(14px, env(safe-area-inset-bottom)) !important; }
+          .pw-workspace .pw-roadmap form { flex-shrink: 0; }
+          .pw-workspace .pw-roadmap input[type="text"] { min-width: 0; font-size: 16px !important; }
+          .pw-workspace .pw-roadmap label { overflow-wrap: anywhere; }
+          .pw-workspace .pw-roadmap button { min-height: 40px; }
+          .pw-workspace .pw-smart-scroll { min-height: 0; min-width: 0; }
+          .pw-workspace .pw-clean-scroll { min-height: 0; min-width: 0; overscroll-behavior: contain; overflow-wrap: anywhere; }
+          .pw-center .pw-clean-scroll { padding: 14px 12px !important; }
+          .pw-workspace .pw-center .pw-clean-scroll > * { min-width: 0; max-width: 100%; }
+          .pw-mobile-drawer-backdrop {
+            display: block; position: absolute; inset: 0; z-index: 49; background: rgba(43, 14, 24, 0.44); border: 0;
+          }
+          .pw-workspace .pw-drawer {
+            position: absolute !important; inset: 0 auto 0 0 !important; z-index: 50 !important;
+            width: min(310px, calc(100vw - 32px)) !important;
+            min-width: 0 !important; max-width: calc(100vw - 32px);
+            height: 100% !important; overflow-y: auto !important;
+            border-radius: 0 20px 20px 0 !important; overscroll-behavior: contain;
+            padding: 16px !important; transform: translateX(-105%) !important; visibility: hidden;
+          }
+          .pw-workspace .pw-drawer.is-open { visibility: visible; transform: translateX(0) !important; }
+          .pw-drawer .pw-smart-scroll { min-height: 100px; flex: 1 0 100px !important; }
+          .pw-drawer button { min-height: 44px; }
+          .pw-mobile-drawer-close { margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px; color: #f6dba7; border: 1px solid rgba(246,219,167,0.4); border-radius: 11px; font-size: 1.3rem; }
+          .pw-workspace .pw-voice-session { min-height: 0; overflow-y: auto; justify-content: flex-start !important; padding: 12px 14px 16px !important; }
+          .pw-workspace .pw-voice-card { flex-shrink: 0; padding: 12px !important; background: #fff9f6 !important; color: #4a2131 !important; border: 1px solid #eedde3 !important; box-shadow: none !important; border-radius: 20px !important; }
+          .pw-voice-controls { justify-content: center !important; gap: 8px !important; }
+          .pw-voice-mentor-switch {
+            order: -1; width: min(100%, 280px); display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 3px !important;
+            background: #f6e4e9 !important; border-color: #e6cbd4 !important;
+          }
+          .pw-voice-mentor-switch button { min-height: 38px; color: #78354a !important; }
+          .pw-voice-mentor-switch button[aria-pressed="true"] { background: #78354a !important; color: #fff !important; }
+          .pw-voice-status { background: #f6e4e9 !important; border-color: #e7ccd5 !important; color: #4a2131 !important; }
+          .pw-voice-settings { justify-content: center; }
+          .pw-voice-settings > div { background: #f6e4e9 !important; }
+          .pw-voice-settings button { color: #78354a !important; background: #f6e4e9 !important; min-height: 36px; border: 1px solid #e6cbd4 !important; }
+          .pw-voice-settings button[aria-pressed="true"] { background: #78354a !important; color: #fff !important; }
+          .pw-voice-card .pw-live-mentor-visual { width: min(100%, clamp(142px, 46vw, 200px)); }
+          .pw-voice-card .pw-live-mentor-wave { width: 100%; height: 34px; border-radius: 999px; background: #78354a; }
+          .pw-voice-card .pw-voice-mentor-name { color: #4a2131 !important; font-family: var(--display, Georgia, serif); }
+          .pw-voice-card .pw-voice-helper { color: #68565d !important; }
+          .pw-voice-caption { background: #f6e4e9 !important; border-color: #e9d2db !important; color: #4a2131 !important; max-height: 130px !important; overflow-wrap: anywhere; }
+          .pw-voice-caption > strong { color: #78354a !important; }
+          .pw-voice-quick-replies button { background: #f6e4e9 !important; color: #78354a !important; border-color: #e9d2db !important; min-height: 44px; }
+          .pw-chat-composer {
+            flex: 0 0 auto; padding: 9px 10px max(9px, env(safe-area-inset-bottom)) !important;
+            display: grid !important; grid-template-columns: 44px minmax(0,1fr) 44px 44px; gap: 6px !important; align-items: center;
+            background: #fff9f6 !important;
+          }
+          .pw-chat-composer > input:not([type="file"]) { min-width: 0; width: 100%; height: 44px; padding: 0 10px !important; font-size: 16px !important; }
+          .pw-chat-composer > .pw-composer-send { min-width: 44px; width: 44px; padding: 0 !important; }
+          .pw-chat-composer .pw-composer-send:not([data-sending="true"]) .pw-send-text { display: none; }
+          .pw-chat-composer .pw-composer-send:not([data-sending="true"]) .pw-mobile-send-icon { display: inline-flex; }
+          .pw-composer-listening { min-width: 0; width: 100%; overflow: hidden; padding: 0 7px !important; gap: 3px !important; }
+          .pw-composer-listening-wave { min-width: 0; overflow: hidden; }
+          .pw-composer-listening-wave span { flex-shrink: 0; }
+          .pw-composer-listening-label { display: none; }
+          .pw-chat-message { max-width: 88% !important; min-width: 0; overflow-wrap: anywhere; }
+          .pw-workspace input:not([type="checkbox"]):not([type="file"]), .pw-workspace textarea, .pw-workspace select { max-width: 100%; font-size: 16px !important; }
+          .pw-workspace .pw-tool-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+          .pw-workspace .pw-stock-form { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+          .pw-workspace .pw-stock-form > button { min-height: 44px; }
+          .pw-workspace .pw-tool-grid > *, .pw-workspace .pw-stock-form > * { min-width: 0; overflow-wrap: anywhere; }
+          .pw-theme-dark .pw-workspace-mobile-header { background: #32131f; border-color: #5e3443; }
+          .pw-theme-dark .pw-workspace-mobile-brand, .pw-theme-dark .pw-workspace-mobile-brand small { color: #f6dba7; }
+          .pw-theme-dark .pw-mobile-icon-button, .pw-theme-dark .pw-workspace-mobile-options summary { background: #462330; color: #f6dba7; border-color: #684456; }
+          .pw-theme-dark .pw-workspace-mobile-option-panel { background: #32131f; color: #f6dba7; border-color: #684456; }
+          .pw-theme-dark .pw-workspace-mobile-option-panel > button { background: #492a38; color: #f6dba7; }
+          .pw-theme-dark .pw-voice-card { background: #32131f !important; border-color: #684456 !important; }
+          .pw-theme-dark .pw-voice-caption { color: #f8ecef !important; background: #4b2635 !important; border-color: #684456 !important; }
+          .pw-theme-dark .pw-voice-caption > strong { color: #f6dba7 !important; }
+          .pw-theme-dark .pw-voice-card .pw-voice-mentor-name, .pw-theme-dark .pw-voice-card .pw-voice-helper { color: #f6dba7 !important; }
+          .pw-theme-dark .pw-chat-composer { background: #32131f !important; }
+          .pw-theme-dark .pw-voice-session { background: #230c14 !important; }
+          .pw-profile-two-grid { grid-template-columns: minmax(0,1fr) !important; }
+        }
+
+        @media (max-width: 640px) {
+          /* Mobile-first page spacing; smaller, easier-to-tap service cards. */
+          .wrap { width: calc(100% - 32px); max-width: 100%; }
+          .pw-hero { padding: 24px 0 32px; }
+          .pw-hero-inner { width: calc(100% - 32px); gap: 25px; }
+          .pw-hero-copy h1 { font-size: clamp(2.15rem, 9.3vw, 3.5rem); line-height: 1.08; }
+          .pw-hero-lead { margin-top: 16px; font-size: 1rem; line-height: 1.55; }
+          .pw-hero-actions { margin-top: 18px; gap: 9px; }
+          .pw-hero-actions .pw-hero-button { width: 100%; min-height: 48px; }
+          .pw-hero-actions .pw-hero-explore { min-height: 38px; }
+          .pw-hero-benefits { margin-top: 17px; justify-content: space-between; gap: 8px; }
+          .pw-hero-benefits li { flex: 1; white-space: normal; font-size: 0.73rem; line-height: 1.2; gap: 5px; }
+          .pw-hero-benefits li + li { padding-left: 7px; border-left: 1px solid var(--pw-hero-line); }
+          .pw-hero-benefits .icon { width: 17px; height: 17px; }
+          .pw-hero-preview, .pw-hero-roadmap { padding: 15px; border-radius: 20px; }
+          .pw-hero-preview-heading h2 { font-size: 1.3rem; }
+          .pw-hero-mentor-switch { margin: 12px auto; }
+          .pw-hero-mentor-body { grid-template-columns: minmax(0,0.95fr) minmax(0,1.05fr); gap: 9px; align-items: center; }
+          .pw-hero-portrait { width: min(100%, 170px); border-radius: 50% 50% 15px 15px; }
+          .pw-hero-bubble { text-align: left; font-size: 0.84rem; padding: 10px; line-height: 1.45; }
+          .pw-hero-voice-preview { margin-top: 8px; gap: 5px; }
+          .pw-hero-waveform { gap: 3px; height: 32px; transform: scale(0.8); }
+          .pw-hero-mic-circle { display: none; }
+          .pw-hero-voice-button { width: 100%; margin-top: 12px; }
+          #services.section { padding: 42px 0; }
+          #services .head { margin-bottom: 22px; }
+          #services .head h2 { font-size: clamp(1.65rem, 6.6vw, 2.2rem); }
+          #services .head p { font-size: 0.94rem; line-height: 1.5; }
+          .pw-motion-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+          .pw-motion-card { min-height: auto; padding: 16px; gap: 13px; border-radius: 20px; }
+          .pw-motion-content { display: grid; grid-template-columns: 50px minmax(0,1fr); gap: 6px 12px; align-items: start; }
+          .pw-motion-icon { grid-column: 1; grid-row: 1 / 3; margin: 0; width: 50px; height: 50px; border-radius: 13px; }
+          .pw-motion-content h3 { grid-column: 2; font-size: 1.1rem; margin: 1px 0 0; line-height: 1.22; }
+          .pw-motion-content p { grid-column: 2; font-size: 0.87rem; line-height: 1.52; }
+          .pw-motion-actions { gap: 6px; align-items: stretch; }
+          .pw-motion-details { margin-left: 62px; font-size: 0.86rem; min-height: 40px; align-self: flex-start; }
+          .pw-motion-start { min-height: 46px; width: 100%; }
+          .pw-motion-shell:nth-child(odd) .pw-motion-card { background: linear-gradient(135deg,#fff9f6,#f6e4e9); }
+          .pw-motion-shell:nth-child(even) .pw-motion-card { background: linear-gradient(135deg,#fff9f6,#f5e7ce); }
+          .pw-theme-dark .pw-motion-shell:nth-child(n) .pw-motion-card { background: linear-gradient(135deg,#3a1622,#4b1d2c,#5c3a21); }
+          .pw-profile-week-chart { gap: 5px !important; }
+          .pw-profile-week-chart span { font-size: 0.65rem !important; }
+          .pw-progress-rings { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 6px !important; }
+          .pw-progress-rings > div { min-width: 0; padding: 10px 4px !important; }
+          .pw-progress-rings > div > div { max-width: 100%; }
+          .pw-progress-rings svg { max-width: 100%; }
+          .pw-progress-rings > div > span { font-size: 0.68rem !important; overflow-wrap: anywhere; }
+          .pw-palette-overlay { padding: 14px 12px !important; }
+          .pw-palette-overlay input { min-width: 0; font-size: 16px !important; }
+          .pw-palette-list { max-height: 60dvh !important; }
+          .overlay { padding: 12px !important; overflow-y: auto; }
+          .modal { max-height: calc(100dvh - 24px); overflow-y: auto; padding: 27px 20px !important; }
+          .modal input { font-size: 16px; }
+        }
+        @media (max-width: 360px) {
+          .pw-workspace-mobile-option-panel { width: min(290px, calc(100vw - 24px)); }
+          .pw-hero-benefits li { font-size: 0.68rem; }
+          .pw-hero-benefits .icon { width: 15px; height: 15px; }
+          .pw-motion-content { grid-template-columns: 42px minmax(0,1fr); gap: 6px 10px; }
+          .pw-motion-icon { width: 42px; height: 42px; }
+          .pw-motion-details { margin-left: 52px; }
+          .pw-workspace .pw-tool-grid, .pw-workspace .pw-stock-form { grid-template-columns: minmax(0,1fr) !important; }
+        }
+        @media (max-width: 960px) and (max-height: 560px) {
+          .pw-workspace-mobile-header { gap: 4px; padding-top: 4px; padding-bottom: 5px; }
+          .pw-workspace-mobile-brand small { display: none; }
+          .pw-workspace-mobile-tabs button, .pw-mobile-mode-switch button { min-height: 32px; }
+          .pw-workspace-mobile-top .pw-mobile-icon-button { height: 38px; }
         }
       `}</style>
       <div className={theme === "dark" ? "pw-theme-dark" : ""}>
