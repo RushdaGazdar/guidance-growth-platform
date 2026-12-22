@@ -206,3 +206,76 @@ input {
   color: #1f2937 !important;
   background-color: #ffffff !important;
 }
+
+/* ===== PATHWISE PREMIUM THEME UPDATE ===== */
+
+:root {
+  --cream: #FFF9F6;
+  --cream-2: #F6E4E9;
+  --teal: #78354A;
+  --teal-d: #4A2131;
+  --gold: #D9B978;
+  --gold-l: #F2E1BB;
+  --ink: #35252D;
+  --muted: #68565D;
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.hero {
+  background:
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(217, 185, 120, 0.20),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 5% 90%,
+      rgba(166, 93, 115, 0.14),
+      transparent 40%
+    ),
+    var(--cream);
+}
+
+.nav.solid {
+  background: rgba(255, 249, 246, 0.95);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 rgba(120, 53, 74, 0.12);
+}
+
+.btn.solid {
+  box-shadow: 0 6px 16px rgba(120, 53, 74, 0.20);
+}
+
+.btn.ghost:hover {
+  background: rgba(120, 53, 74, 0.08);
+}
+
+.about h2 {
+  color: #FFF9F6;
+}
+
+.about p {
+  color: #F6E4E9;
+}
+
+.head.light p {
+  color: #F6E4E9;
+}
+
+.snap {
+  border-color: rgba(120, 53, 74, 0.12);
+  box-shadow: 0 20px 45px -20px rgba(120, 53, 74, 0.25);
+}
+
+.footer {
+  background: #35232C;
+  color: #E9D5DD;
+}
+
+.overlay {
+  background: rgba(53, 35, 44, 0.60);
+}
